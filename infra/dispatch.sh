@@ -74,8 +74,13 @@ start_worker() {
   n="$1"
   name="networth-job-$n"
   compose=$(sed "s/__ISSUE__/$n/g" "$TEMPLATE")
-  payload=$(jq -n --arg name "$name" --arg compose "$compose" --arg gt "$GITHUB_TOKEN" \
-    '{name:$name, compose:$compose, start:true, pull:false, forceRecreate:true, envVars:[{key:"GITHUB_TOKEN", value:$gt, isSecret:true}]}')
+  payload=$(jq -n --arg name "$name" --arg compose "$compose" --arg gt "$GITHUB_TOKEN" --arg ock "${OPENCODE_API_KEY:-}" --arg ork "${OPENROUTER_API_KEY:-}" \
+    '{name:$name, compose:$compose, start:true, pull:false, forceRecreate:true,
+      envVars: (
+        [{key:"GITHUB_TOKEN", value:$gt, isSecret:true}] +
+        (if $ock != "" then [{key:"OPENCODE_API_KEY", value:$ock, isSecret:true}] else [] end) +
+        (if $ork != "" then [{key:"OPENROUTER_API_KEY", value:$ork, isSecret:true}] else [] end)
+      )}')
   resp=$(curl -sS -H "$DH_AUTH" -H 'Content-Type: application/json' -X POST "$DH/api/stacks?env=1" -d "$payload" 2>/dev/null || true)
   job=$(printf '%s' "$resp" | jq -r '.jobId // empty' 2>/dev/null || true)
   if [ -z "$job" ]; then

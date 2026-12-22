@@ -16,6 +16,7 @@ services:
         exec sh /opt/agent-office/infra/worker/entrypoint.sh
     environment:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY}
       TARGET_REPO: christerjohansson/networth
       TARGET_ISSUE: "__ISSUE__"
       GH_REPO: christerjohansson/networth
