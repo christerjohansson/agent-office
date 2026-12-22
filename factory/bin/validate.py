@@ -38,6 +38,23 @@ REQUIRED_AGENTS = {
     "compliance-officer": "subagent",
     "approver": "subagent",
 }
+REQUIRED_SKILLS = {
+    # core (phase 1)
+    "factory-orchestration", "factory-intake", "spec-writing",
+    "factory-implementation", "frontend-development", "backend-development",
+    "design-review", "qa-verification", "code-review", "security-review",
+    "compliance-review", "release-approval",
+    # adaptation from mattpocock/skills (MIT)
+    "tdd", "diagnosing-bugs", "domain-modeling", "codebase-design",
+    "to-spec", "to-tickets", "pr", "research", "retro", "grilling",
+    "writing-for-agents",
+    # adaptation from addyosmani/agent-skills (MIT)
+    "accessibility-engineering", "documentation-and-adrs",
+    "planning-and-task-breakdown", "api-and-interface-design",
+    "spec-driven-development",
+    # adaptation from anthropics/skills and knowledge-work-plugins (Apache-2.0)
+    "frontend-design", "compliance-check",
+}
 PLUGIN_ROLES = [
     "intake", "project-manager", "frontend-dev", "backend-dev", "programmer",
     "qa-engineer", "reviewer-code", "reviewer-security", "compliance-officer",
@@ -99,8 +116,14 @@ def check_skills():
             require((p.parent / ref).exists(), f"{rel}: referenced file missing: {ref}")
         for ref in set(re.findall(r"`(scripts/[A-Za-z0-9._/-]+)`", body or "")):
             require((p.parent / ref).exists(), f"{rel}: referenced file missing: {ref}")
+        for target in re.findall(r"\]\(([^)]+)\)", body or ""):
+            t = target.split("#", 1)[0].strip()
+            if not t or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", t):
+                continue  # external URL or anchor
+            require((p.parent / t).resolve().exists(), f"{rel}: broken relative link: {target}")
         names.append(d)
-    require(len(names) >= 8, f"expected the core skill set (found {len(names)})")
+    for s in sorted(REQUIRED_SKILLS):
+        require(s in names, f"missing required skill: {s}")
     require(len(names) == len(set(names)), "duplicate skill directories")
     return names
 

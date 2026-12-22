@@ -80,6 +80,23 @@ detaljer ligger i `references/`.
 | `compliance-review` | compliance-officer |
 | `release-approval` | approver |
 
+### Utökad kunskapsbas (fas 2)
+
+Importerade och anpassade till Agent Office/OpenCode, med källhänvisning i
+varje `SKILL.md` och licenser i `docs/licenses/` (se `docs/credits.md`):
+
+| Källa | Skills |
+|---|---|
+| `mattpocock/skills` (MIT) | `tdd`, `diagnosing-bugs`, `domain-modeling`, `codebase-design`, `to-spec`, `to-tickets`, `pr`, `research`, `retro`, `grilling`, `writing-for-agents` |
+| `addyosmani/agent-skills` (MIT) | `accessibility-engineering`, `documentation-and-adrs`, `planning-and-task-breakdown`, `api-and-interface-design`, `spec-driven-development` |
+| `anthropics/skills` (Apache-2.0) | `frontend-design` |
+| `anthropics/knowledge-work-plugins` (Apache-2.0) | `compliance-check` |
+
+Varje ny skill följer Agent Skills-specifikationen: `name` = katalognamn,
+`description`, `license`, `metadata` (källa + commit) och referensfiler under
+`references/` / `scripts/`. `python3 factory/bin/validate.py` kräver alla 30
+skills och att alla relativa länkar fungerar.
+
 ## Infrastruktur
 
 Stacken `agent-office` körs via Dockhand på NAS:en:

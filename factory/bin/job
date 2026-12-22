@@ -279,8 +279,14 @@ def cmd_sync(args):
     try:
         pr = gh_json("pr", "view", job["branch"], "--json", "url,number,isDraft,state")
         job["pr"] = pr.get("url")
-        save_job(job)
-        print(f"job: {job_id}: pr={pr.get('url')} draft={pr.get('isDraft')} state={pr.get('state')}")
+        state = str(pr.get("state", "")).upper()
+        if state == "MERGED" and job["stage"] == "needs-human":
+            job["stage"] = "done"
+            save_job(job)
+            print(f"job: {job_id}: PR merged -> needs-human -> done")
+        else:
+            save_job(job)
+            print(f"job: {job_id}: pr={pr.get('url')} draft={pr.get('isDraft')} state={state}")
     except Exception as e:
         print(f"job: {job_id}: no PR found ({str(e).splitlines()[0]})")
     return 0

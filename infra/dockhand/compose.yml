@@ -14,7 +14,7 @@ services:
     command:
       - |
         set -eu
-        apk add --no-cache ca-certificates curl git github-cli jq bash python3 >/dev/null
+        apk add --no-cache ca-certificates curl git github-cli jq bash python3 nodejs npm >/dev/null
         mkdir -p /workspace
         git config --global --add safe.directory /workspace
         if [ -d /workspace/.git ]; then
