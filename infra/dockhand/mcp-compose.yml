@@ -1,0 +1,35 @@
+# Dockhand stack: agent-office-mcp
+#
+# Separate stack for the RISE/AI Sweden Gothenburg MCP service. The existing
+# agent-office stack (infra/dockhand/compose.yml) is intentionally untouched.
+# Bind mount lives under /volume1/docker/agent-office/workspace on the Synology.
+# No secrets are needed: the upstream MCP is public and unauthenticated.
+#
+# Create/update the stack via Dockhand (see infra/README.md, section
+# "MCP-tjänst: RISE/AI Sweden Göteborg (agent-office-mcp)").
+
+name: agent-office-mcp
+
+services:
+  rise-ai-gothenburg-mcp:
+    image: python:3.14-alpine
+    container_name: rise-ai-gothenburg-mcp
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        apk add --no-cache ca-certificates >/dev/null
+        cd /app
+        python3 -m pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
+        exec python3 -m server
+    ports:
+      - "8765:8765"   # Streamable HTTP MCP endpoint at http://192.168.0.100:8765/mcp (LAN only)
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8765"
+      UPSTREAM_MCP_URL: https://rise-ai-sweden.jardenberg.org/api/mcp
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - /volume1/docker/agent-office/workspace/projects/rise-ai-gothenburg-mcp:/app
+    working_dir: /app

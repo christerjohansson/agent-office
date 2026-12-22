@@ -125,3 +125,94 @@ respektive `infra/pixel-office/pixel-office.js`, committa, deploya om.
 | Ingen triage | `GITHUB_TOKEN` saknas/ogiltig, eller inga öppna `factory`-issues. `docker logs agent-office`. |
 | `gh: not logged in` | `GH_TOKEN`/`GITHUB_TOKEN` i containern; `infra/entrypoint.sh` sätter `GH_TOKEN`. |
 | 401 på `:4096` | Basic auth `opencode` + `OPENCODE_SERVER_PASSWORD`. |
+
+## MCP-tjänst: RISE/AI Sweden Göteborg (`agent-office-mcp`)
+
+Projektet `projects/rise-ai-gothenburg-mcp/` kan köras som en egen
+nätverkstjänst på NAS:en. Den har en **egen stack** `agent-office-mcp` med
+compose-filen `infra/dockhand/mcp-compose.yml` — den befintliga
+`agent-office`-stacken (`infra/dockhand/compose.yml`) ändras inte och behöver
+inte startas om.
+
+| Värd (NAS) | Container | Innehåll |
+|---|---|---|
+| `/volume1/docker/agent-office/workspace/projects/rise-ai-gothenburg-mcp` | `/app` | Projektmappen (kod + pinnade krav) |
+
+- **Image:** `python:3.14-alpine` (samma Python-serie som containern).
+- **Port:** `8765:8765` – Streamable HTTP-endpoint `http://192.168.0.100:8765/mcp`.
+- **Startkommando:** `apk add ca-certificates`, `python3 -m pip install -r requirements.txt`
+  (pinnade versioner) och `exec python3 -m server` på `0.0.0.0:8765`.
+- **Hemligheter:** inga. Den publika uppströms-MCP:en
+  (`https://rise-ai-sweden.jardenberg.org/api/mcp`) kräver ingen API-nyckel och
+  inga tokens behöver läggas i Dockhand.
+- **Exponering:** tjänsten är en läsbar proxy mot publik data utan
+  autentisering. Port 8765 är avsedd för det lokala LAN:et – publicera den inte
+  mot internet.
+- **Förutsättning:** repot är klonat/uppdaterat på NAS:en så att mappen
+  `/volume1/docker/agent-office/workspace/projects/rise-ai-gothenburg-mcp`
+  finns (t.ex. `git -C /volume1/docker/agent-office/workspace pull --ff-only`).
+- **Driftsättning:** görs av operatören efter merge; fabriksagenterna har ingen
+  Docker-åtkomst och deployar inte själva.
+
+### Skapa stacken via Dockhand-API (PowerShell)
+
+```powershell
+$d = "$env:USERPROFILE\.config\dockhand"
+$base = (Get-Content "$d\url" -Raw).Trim().TrimEnd('/')
+$tok  = (Get-Content "$d\token" -Raw).Trim()
+$compose = Get-Content "infra\dockhand\mcp-compose.yml" -Raw
+$body = @{
+  name = 'agent-office-mcp'
+  compose = $compose
+  start = $true
+  pull = $true
+  forceRecreate = $true
+} | ConvertTo-Json -Depth 8
+Invoke-WebRequest -Uri "$base/api/stacks?env=1" -Method Post -Headers @{ Authorization = "Bearer $tok" } `
+  -ContentType 'application/json' -Body $body
+# Svaret är { jobId }. Följ jobbet: GET $base/api/jobs/<jobId> tills status = done.
+```
+
+### Skapa stacken via Dockhand-GUI
+
+1. Öppna Dockhand på `http://192.168.0.100:3866`.
+2. Välj **Stacks → Create stack** (ny stack, inte `agent-office`).
+3. Ange namn `agent-office-mcp` och klistra in innehållet från
+   `infra/dockhand/mcp-compose.yml` (eller importera filen).
+4. Aktivera start/pull och skapa stacken; följ jobbet tills det är klart.
+5. Kontrollera att containern `rise-ai-gothenburg-mcp` kör och att port 8765
+   lyssnar på NAS:en. En enkel kontroll mot `http://192.168.0.100:8765/mcp`
+   kan svara med HTTP-fel på GET – MCP använder POST – men porten ska vara öppen.
+
+### Uppdatera eller återskapa stacken
+
+Efter att nya ändringar har mergats till `main`:
+
+```bash
+# På NAS:en (eller i agent-office-containern): hämta senaste koden
+git -C /volume1/docker/agent-office/workspace pull --ff-only
+```
+
+Deploya sedan om stacken i Dockhand (GUI: **Deploy / Recreate**) eller via API:
+
+```powershell
+$d = "$env:USERPROFILE\.config\dockhand"
+$base = (Get-Content "$d\url" -Raw).Trim().TrimEnd('/')
+$tok  = (Get-Content "$d\token" -Raw).Trim()
+$compose = Get-Content "infra\dockhand\mcp-compose.yml" -Raw
+$body = @{ content = $compose; restart = $false } | ConvertTo-Json -Depth 8
+Invoke-WebRequest -Uri "$base/api/stacks/agent-office-mcp/compose?env=1" -Method Put -Headers @{ Authorization = "Bearer $tok" } `
+  -ContentType 'application/json' -Body $body
+$deploy = @{ pull = $true; forceRecreate = $true } | ConvertTo-Json
+Invoke-WebRequest -Uri "$base/api/stacks/agent-office-mcp/deploy?env=1" -Method Post -Headers @{ Authorization = "Bearer $tok" } `
+  -ContentType 'application/json' -Body $deploy
+```
+
+### Felsökning MCP-tjänsten
+
+| Symptom | Åtgärd |
+|---|---|
+| `:8765` svarar inte | `docker logs rise-ai-gothenburg-mcp`; kontrollera att projektmappen finns på den monterade sökvägen och att `pip install` lyckades. |
+| Klienten får anslutningsfel från Windows | Kontrollera att URL:en är `http://192.168.0.100:8765/mcp`, att Windows-datorn är på samma LAN och att NAS-brandväggen tillåter TCP 8765. |
+| Verktygsfel om timeout/rate limit | Uppströms MCP kan vara långsam eller rate-limiterad (60 anrop/5 min per IP). Servern budgeterar 50 anrop/5 min, väntar enligt `Retry-After` och gör ett nytt försök. |
+| Containern startar om | Kontrollera att `infra/dockhand/mcp-compose.yml` är giltig YAML och att `python3 -m server` kan importera `mcp` efter `pip install`. |
