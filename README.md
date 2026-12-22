@@ -85,6 +85,11 @@ Rollkartan bygger på agent-ID:n, så Otto väljer dem med samma `subagent`-anro
 som övriga (`explore`/`explorer` i par, `librarian` vid externa fakta,
 `oracle` vid medium/hög risk – se `factory-orchestration`-skillen).
 
+Externa networth-jobb speglas in i samma Pixel Office-rum: workerns orkestrator
+blir rummets Otto och dess subagenter (rollmappade enligt tabellen ovan) dyker
+upp som barnagenter med titeln `Networth #<n> · …` via `infra/worker/mirror.mjs`
+– se `infra/README.md`.
+
 ## Knowledge base
 
 Alla skills ligger i `.opencode/skills/` och följer
@@ -141,7 +146,7 @@ Stacken `agent-office` körs via Dockhand på NAS:en:
 
 - **Kontor:** `http://192.168.0.100:4777` (token) - pixel-office med våra roller.
 - **OpenCode API / Desktop:** `http://192.168.0.100:4096` (basic auth `opencode` + lösenord).
-- **Externa jobb:** issues med label `factory` i `christerjohansson/networth` plockas automatiskt upp av `infra/dispatch.sh`, som startar en kortlivad worker-container (`networth-job-<n>`) med en färsk klon av networth, networths egna checks och en Pixel Office-presence (`networth-worker`). Se `infra/README.md`.
+- **Externa jobb:** issues med label `factory` i `christerjohansson/networth` plockas automatiskt upp av `infra/dispatch.sh`, som startar en kortlivad worker-container (`networth-job-<n>`) med en färsk klon av networth, networths egna checks och en Pixel Office-presence (`networth-worker`). Workerns orkestrator och alla dess subagenter speglas live in i rummet ”Networth - externa jobb” (`infra/worker/mirror.mjs`); se `infra/README.md`.
 - Se `infra/README.md` för drift, hemligheter och desktop-anslutning.
 
 ## Utveckling
