@@ -1,0 +1,4 @@
+# Runtime dependencies for the RISE/AI Sweden Gothenburg MCP server.
+# Only the official MCP Python SDK is required (it brings its own HTTP stack).
+# Pinned exactly for reproducible container builds; Python >= 3.11 (runs on 3.13/3.14).
+mcp==2.4.0
