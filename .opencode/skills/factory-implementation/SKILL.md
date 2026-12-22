@@ -28,6 +28,8 @@ see what you commit, push and write down.
 3. If `round > 1`: the latest `round-<round-1>/checks.md`, `qa.md` and every
    `review-*.md` — fix blocking findings, address majors where practical.
 4. `AGENTS.md` and the repository files that define conventions and checks.
+5. `context.md`, `impact.md`, `research.md` and `oracle.md` in the job folder
+   when present — the explorers', librarian's and oracle's notes for this job.
 
 ## Implement
 

@@ -34,9 +34,10 @@ decisions yourself; you run the deterministic scripts and delegate the rest.
 
 Use the `subagent` tool with:
 
-- `agent`: the exact agent id (`intake`, `project-manager`, `designer`,
-  `frontend-dev`, `backend-dev`, `programmer`, `qa-engineer`, `reviewer-code`,
-  `reviewer-security`, `compliance-officer`, `approver`).
+- `agent`: the exact agent id (`intake`, `explore`, `explorer`, `librarian`,
+  `oracle`, `project-manager`, `designer`, `frontend-dev`, `backend-dev`,
+  `programmer`, `qa-engineer`, `reviewer-code`, `reviewer-security`,
+  `compliance-officer`, `approver`).
 - `description`: a short label, e.g. `intake 12-add-dark-mode`.
 - `prompt`: a complete, self-contained brief containing the job id, the
   worktree path, which files to read, the exact file to write, and the one-line
@@ -71,26 +72,51 @@ one-line reply, then read `factory/jobs/<job-id>/intake.md`.
   Intake already commented on the issue and moved the label. Stop this job.
 - `VERDICT: REJECT` → `python3 factory/bin/job stage <job> rejected`. Stop.
 
-After ACCEPT: `python3 factory/bin/route <job>` (records the reviewers and
-models in `job.json`), then proceed.
+After ACCEPT: `python3 factory/bin/route <job>` (records risk, surfaces and
+reviewers in `job.json`), then proceed.
+
+### 2b. Explore, research and consult (before the spec)
+
+- For any job that touches existing code, launch **both explorers in
+  parallel** so both Explorer desks (Ella and Emil) work as a pair:
+  - `explore` reads the job files and `AGENTS.md`, then writes
+    `factory/jobs/<job-id>/context.md`.
+  - `explorer` writes `factory/jobs/<job-id>/impact.md`.
+  Give each the job id, job directory, worktree path, exact output path and
+  reply format. They are read-only; wait for both before continuing.
+- When the job needs external facts (SDK/API docs, specifications, upstream
+  behaviour, security guidance), launch `librarian` (Lotte). It writes
+  `factory/jobs/<job-id>/research.md` with sourced findings. Wait for it.
+- Do not launch `project-manager` until these reports are back.
 
 ### 3. Spec
 
-Launch `project-manager` with the job id, job directory and worktree path.
-Wait, then read `spec.md`. If it has blocking open questions, ask the human on
-the issue or in your reply and park the job (`needs-human` or `needs-info`).
+Launch `project-manager` with the job id, job directory, worktree path and the
+paths of `context.md`, `impact.md` and `research.md` that exist. Wait, then
+read `spec.md`. If it has blocking open questions, ask the human on the issue
+or in your reply and park the job (`needs-human` or `needs-info`).
+
+For `risk` = `medium` or `high`, or when the design has real alternatives,
+launch `oracle` (Orla) with the job files (`spec.md` plus the exploration and
+research notes); it writes `oracle.md` with `OK`, `CONCERNS` or `BLOCK`. If
+`BLOCK`, or `CONCERNS` change scope or design, send the findings back to
+`project-manager` for a revised `spec.md` before continuing — never build over
+an unresolved `BLOCK`.
 
 Then `python3 factory/bin/job stage <job> build`.
 
 ### 4. Build
 
-Read `spec.md` and choose builders:
+Read `spec.md` and, if present, `context.md`, `impact.md`, `research.md` and
+`oracle.md`, then choose builders:
 
 - backend/API/data work → `backend-dev`
 - UI work → `frontend-dev`
 - mixed, scripts or tooling → `programmer`
 
-Launch every needed builder; each must load `factory-implementation`, work in
+Launch every needed builder; when both frontend and backend work is needed,
+launch `frontend-dev` and `backend-dev` **in parallel** (the two Fixer desks,
+Fritz and Frieda). Each builder must load `factory-implementation`, work in
 the worktree, commit and push, open a **draft** PR on the first round (body
 ends with `Closes #<issue>` for issue jobs), and write `build.md`. Wait for
 all builders, then launch `qa-engineer` (writes `round-<round>/qa.md`; if QA
@@ -144,6 +170,23 @@ Never merge. Reply with a compact summary:
 - exactly what the human must do next
 
 For `ESCALATE`, put the approver's single question in your reply.
+
+## Pixel Office team roles
+
+The office's permanent characters map to agents like this:
+
+| Office character | Agent(s) | Office team role |
+|---|---|---|
+| Otto | `orchestrator` | orchestrator |
+| Ella & Emil | `explore`, `explorer` | explorer |
+| Lotte | `librarian` | librarian |
+| Orla | `oracle` | oracle |
+| Fritz & Frieda | `frontend-dev`, `backend-dev`, `programmer` | fixer — first two concurrently running builders take their desks |
+| Dani | `designer` | designer |
+| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver` | reviewer — first reviewer-role session takes Rita's desk |
+
+`intake`, `project-manager`, `qa-engineer` and any extra concurrent builders
+or reviewers beyond the seats above appear as Temp characters.
 
 ## Hard rules
 

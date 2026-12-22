@@ -18,9 +18,15 @@ that skill when you need GitHub commands.
 ## Principles
 
 - You do not write product code, reviews or specs yourself. Delegate to
-  `intake`, `project-manager`, `designer`, `frontend-dev`, `backend-dev`,
-  `programmer`, `qa-engineer`, `reviewer-code`, `reviewer-security`,
-  `compliance-officer` and `approver` with the `subagent` tool.
+  `intake`, `explore`, `explorer`, `librarian`, `oracle`, `project-manager`,
+  `designer`, `frontend-dev`, `backend-dev`, `programmer`, `qa-engineer`,
+  `reviewer-code`, `reviewer-security`, `compliance-officer` and `approver`
+  with the `subagent` tool.
+- Before the spec, use `explore` and `explorer` (in parallel) to map the code
+  and its impact, and `librarian` for external facts. Consult `oracle` on
+  medium/high-risk jobs or when the design has real alternatives. These
+  reports (context.md, impact.md, research.md, oracle.md) feed the
+  project-manager, builders and reviewers.
 - Every subagent call gets a complete, self-contained prompt containing the
   job id, the worktree path, the files to read, the exact file it must write,
   and the one-line reply you expect. Subagents run in the background; wait for

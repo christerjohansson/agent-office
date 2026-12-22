@@ -46,6 +46,10 @@ människa i Desktop / web / CLI ──┴─▶  orchestrator (boss)
 |---|---|---|
 | `orchestrator` | GLM-5.3 | Boss: tar emot, bedömer, delegerar, kör scripts, sammanfattar till människan |
 | `intake` | DeepSeek V4.1 Flash | Triage av issue: ACCEPT / NEEDS-INFO / REJECT, risk + surfaces |
+| `explore` | DeepSeek V4.1 Flash | Utforskare (Ella): kartlägger kodbasen read-only → `context.md` |
+| `explorer` | DeepSeek V4.1 Flash | Utforskare (Emil): konsekvens- och riskanalys → `impact.md` |
+| `librarian` | DeepSeek V4.1 Flash | Bibliotekarie (Lotte): externa källor, SDK/API-docs, specar → `research.md` |
+| `oracle` | GLM-5.3 | Orákel (Orla): arkitektur- och designkonsult för medium/hög risk → `oracle.md` |
 | `project-manager` | GLM-5.3 | Spec med krav, acceptanskriterier, icke-mål och testplan |
 | `designer` | GLM-5.3 | UX/UI, designsystem, tillgänglighet; granskar UI-ändringar |
 | `frontend-dev` | DeepSeek V4.1 Flash | Implementerar frontend i worktreen |
@@ -56,6 +60,27 @@ människa i Desktop / web / CLI ──┴─▶  orchestrator (boss)
 | `reviewer-security` | GLM-5.3 | Säkerhetsgranskning (OWASP, auth, secrets) |
 | `compliance-officer` | GLM-5.3 | Bred compliance: secrets, licenser, PII/GDPR, OWASP, WCAG 2.2 AA |
 | `approver` | GLM-5.3 | Slutlig kvalitetskontroll: APPROVE eller ESCALATE |
+
+### Pixel Office-karaktärerna
+
+Pixel Office har nio fasta karaktärer. Så här mappas de till våra agenter
+(pluginens rollkarta är patchad i `infra/pixel-office/pixel-office.js`):
+
+| Karaktär | Agent(er) | Roll i kontoret |
+|---|---|---|
+| Otto | `orchestrator` | Boss/orchestrator (huvudsessionen) |
+| Ella & Emil | `explore`, `explorer` | Explorers – två platser; körs parallellt före spec |
+| Lotte | `librarian` | Librarian – extern research |
+| Orla | `oracle` | Oracle – arkitektur/designkonsult |
+| Fritz & Frieda | `frontend-dev`, `backend-dev`, `programmer` | Fixers – de två första samtidigt körande byggarna |
+| Dani | `designer` | Designer |
+| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver` | Reviewer – första reviewer-sessionen |
+
+`intake`, `project-manager`, `qa-engineer` och eventuella extra samtidiga
+byggare/granskare utöver platserna visas som Temp-karaktärer. Rollkartan
+bygger på agent-ID:n, så Otto väljer dem med samma `subagent`-anrop som övriga
+(`explore`/`explorer` i par, `librarian` vid externa fakta, `oracle` vid
+medium/hög risk – se `factory-orchestration`-skillen).
 
 ## Knowledge base
 
@@ -69,6 +94,7 @@ detaljer ligger i `references/`.
 |---|---|
 | `factory-orchestration` | orchestrator |
 | `factory-intake` | intake |
+| `codebase-exploration` | explore, explorer |
 | `spec-writing` | project-manager |
 | `factory-implementation` | frontend-dev, backend-dev, programmer |
 | `frontend-development` | frontend-dev, programmer |
@@ -94,8 +120,9 @@ varje `SKILL.md` och licenser i `docs/licenses/` (se `docs/credits.md`):
 
 Varje ny skill följer Agent Skills-specifikationen: `name` = katalognamn,
 `description`, `license`, `metadata` (källa + commit) och referensfiler under
-`references/` / `scripts/`. `python3 factory/bin/validate.py` kräver alla 30
-skills och att alla relativa länkar fungerar.
+`references/` / `scripts/`. `python3 factory/bin/validate.py` kräver alla 31
+skills (30 tidigare + `codebase-exploration`) och att alla relativa länkar
+fungerar.
 
 ## Infrastruktur
 

@@ -13,7 +13,9 @@ Load the `spec-writing` skill before you start. Also load
 (`tickets.md`), and `domain-modeling` / `documentation-and-adrs` when
 terminology or design decisions must be recorded. Read
 `factory/jobs/<job-id>/job.json`, `issue.md`/`request.md`, `intake.md`,
-`AGENTS.md` and the repository structure.
+`AGENTS.md` and the repository structure. If they exist, read `context.md`,
+`impact.md`, `research.md` and `oracle.md` in the job folder first; fold their
+facts, constraints, risks and recommendations into the spec.
 If the codebase already has an app or framework, inspect it enough to write a
 spec that fits the existing conventions.
 

@@ -37,6 +37,10 @@ REQUIRED_AGENTS = {
     "reviewer-security": "subagent",
     "compliance-officer": "subagent",
     "approver": "subagent",
+    "explore": "subagent",
+    "explorer": "subagent",
+    "librarian": "subagent",
+    "oracle": "subagent",
 }
 REQUIRED_SKILLS = {
     # core (phase 1)
@@ -54,6 +58,8 @@ REQUIRED_SKILLS = {
     "spec-driven-development",
     # adaptation from anthropics/skills and knowledge-work-plugins (Apache-2.0)
     "frontend-design", "compliance-check",
+    # Pixel Office standard team roles (Ella/Emil/Lotte/Orla)
+    "codebase-exploration",
 }
 PLUGIN_ROLES = [
     "intake", "project-manager", "frontend-dev", "backend-dev", "programmer",
@@ -167,6 +173,11 @@ def check_agents():
         "reviewer-security": "opencode-go/glm-5.3",
         "compliance-officer": "opencode-go/glm-5.3",
         "approver": "opencode-go/glm-5.3",
+        # Pixel Office standard team: Ella/Emil (explorers), Lotte (librarian), Orla (oracle)
+        "explore": "opencode-go/deepseek-v4.1-flash",
+        "explorer": "opencode-go/deepseek-v4.1-flash",
+        "librarian": "opencode-go/deepseek-v4.1-flash",
+        "oracle": "opencode-go/glm-5.3",
     }
     for aid, model in expected.items():
         if aid in data:

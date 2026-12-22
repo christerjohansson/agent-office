@@ -14,8 +14,9 @@ orchestrator whether reviewers can start.
 
 ## Process
 
-1. Read `job.json`, `intake.md`, `spec.md`, `build.md` and (if any) the latest
-   gate and review reports.
+1. Read `job.json`, `intake.md`, `spec.md`, `build.md`, and any `context.md`,
+   `impact.md`, `research.md` or `oracle.md`, plus (if any) the latest gate and
+   review reports.
 2. In `factory/worktrees/<job-id>` (branch `factory/<job-id>`), inspect the
    diff against `origin/main`: `git diff origin/main...HEAD --stat` and the
    changed files.
