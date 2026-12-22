@@ -1,333 +1,734 @@
 {
-  "documents": [
+  "_comment": "Synthetic offline fixture for RISE/AI Sweden upstream MCP. Test data only; not real articles.",
+  "calls": [
     {
-      "url": "https://www.ri.se/fixture/rise-sv-hamn",
-      "title": "AI-styrning i Göteborgs hamn",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "sv",
-      "pageType": "project",
-      "score": 0.62,
-      "publishedAt": "2025-11-04T09:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "Projektet undersöker AI-styrning av containerflöden i Göteborgs hamn.",
-      "content": "# AI-styrning i Göteborgs hamn\n\nProjektet undersöker AI-styrning av containerflöden i Göteborgs hamn.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-sv-workshop",
-        "https://www.ai.se/fixture/ai-en-mobility",
-        "https://www.ri.se/fixture/rise-sv-batteri"
-      ]
+      "tool": "search_swedish_ai",
+      "match": {
+        "query": "Göteborg"
+      },
+      "response": {
+        "query": "Göteborg",
+        "count": 8,
+        "hybrid": {
+          "rrfK": 60,
+          "tokenCount": 1,
+          "weights": {
+            "lexical": 2,
+            "vector": 1
+          }
+        },
+        "results": [
+          {
+            "title": "AI-styrd hamnlogistik i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.91,
+            "snippet": "Projektet utvecklar AI för hamnlogistik i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Språkmodeller för svenska i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.86,
+            "snippet": "AI Sweden i Göteborg bygger öppna språkmodeller.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Ny batteriforskning i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/nyheter/goteborg-batteriforskning",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "news",
+            "lang": "sv",
+            "score": 0.81,
+            "snippet": "Forskning om batterisäkerhet i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "AI-vecka i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/nyheter/goteborg-ai-vecka",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "news",
+            "lang": "sv",
+            "score": 0.76,
+            "snippet": "AI Sweden arrangerar AI-vecka i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "AI Summit Göteborg | RISE",
+            "url": "https://www.ri.se/sv/event/goteborg-ai-summit",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "event",
+            "lang": "sv",
+            "score": 0.71,
+            "snippet": "Mötesplats om AI i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Hackathon i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/event/goteborg-hackathon",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "event",
+            "lang": "sv",
+            "score": 0.66,
+            "snippet": "Hackathon i Göteborg för AI-talanger.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Kontakt Göteborg | RISE",
+            "url": "https://www.ri.se/sv/sida/goteborg-kontakt",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "page",
+            "lang": "sv",
+            "score": 0.61,
+            "snippet": "Kontaktuppgifter för RISE i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Maritime AI in Gothenburg | RISE",
+            "url": "https://www.ri.se/en/project/gothenburg-maritime-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.56,
+            "snippet": "Maritime AI project in Gothenburg with Göteborg partners.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          }
+        ]
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-sv-batteri",
-      "title": "Säkerhetsprovning av batterier i Göteborg",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "sv",
-      "pageType": "news",
-      "score": 0.58,
-      "publishedAt": "2025-09-18T12:30:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "RISE öppnar en ny testmiljö för batterisäkerhet i Göteborg.",
-      "content": "# Säkerhetsprovning av batterier i Göteborg\n\nRISE öppnar en ny testmiljö för batterisäkerhet i Göteborg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-en-seminar",
-        "https://www.ai.se/fixture/ai-sv-raddning",
-        "https://www.ai.se/fixture/ai-sv-sprak"
-      ]
+      "tool": "search_swedish_ai",
+      "match": {
+        "query": "Gothenburg"
+      },
+      "response": {
+        "query": "Gothenburg",
+        "count": 6,
+        "hybrid": {
+          "rrfK": 60,
+          "tokenCount": 1,
+          "weights": {
+            "lexical": 2,
+            "vector": 1
+          }
+        },
+        "results": [
+          {
+            "title": "Maritime AI in Gothenburg | RISE",
+            "url": "https://www.ri.se/en/project/gothenburg-maritime-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.93,
+            "snippet": "Maritime AI project in Gothenburg with Göteborg partners.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Language Lab in Gothenburg | AI Sweden",
+            "url": "https://www.ai.se/en/project/gothenburg-language-lab",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.89,
+            "snippet": "Language lab in Gothenburg for Nordic AI.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Clean transport in Gothenburg | RISE",
+            "url": "https://www.ri.se/en/news/gothenburg-clean-transport",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "news",
+            "lang": "en",
+            "score": 0.85,
+            "snippet": "Clean transport research in Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "AI talent in Gothenburg | AI Sweden",
+            "url": "https://www.ai.se/en/news/gothenburg-ai-talent",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "news",
+            "lang": "en",
+            "score": 0.81,
+            "snippet": "AI talent programme in Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "Robotics Days Gothenburg | RISE",
+            "url": "https://www.ri.se/en/event/gothenburg-robotics-days",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "event",
+            "lang": "en",
+            "score": 0.77,
+            "snippet": "Robotics Days in Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          },
+          {
+            "title": "AI Sweden Gothenburg office | AI Sweden",
+            "url": "https://www.ai.se/en/page/gothenburg-office",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "page",
+            "lang": "en",
+            "score": 0.73,
+            "snippet": "AI Sweden office in Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00",
+            "arms": {
+              "lexical": 0.5,
+              "vector": 0.5
+            }
+          }
+        ]
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-sv-energi",
-      "title": "Energilagring i västra Götaland",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "sv",
-      "pageType": "project",
-      "score": 0.55,
-      "publishedAt": "2024-06-20T08:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "Studien utgår från Göteborg och elektrifieringen av regionen.",
-      "content": "# Energilagring i västra Götaland\n\nStudien utgår från Göteborg och elektrifieringen av regionen.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-sv-event",
-        "https://www.ai.se/fixture/ai-en-health"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai"
+      },
+      "response": {
+        "title": "AI-styrd hamnlogistik i Göteborg | RISE",
+        "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "project",
+        "lang": "sv",
+        "publishedAt": "2026-11-10T08:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# AI-styrd hamnlogistik i Göteborg | RISE\n\nProjektet utvecklar AI för hamnlogistik i Göteborg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-sv-event",
-      "title": "AI-dagen i Göteborg 2026",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "sv",
-      "pageType": "event",
-      "score": 0.47,
-      "publishedAt": "2026-01-15T10:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg"
-      ],
-      "snippet": "Evenemang om tillämpad AI i Göteborg med forskare och industri.",
-      "content": "# AI-dagen i Göteborg 2026\n\nEvenemang om tillämpad AI i Göteborg med forskare och industri.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-en-summit",
-        "https://www.ri.se/fixture/rise-en-port",
-        "https://www.ri.se/fixture/rise-en-trucks"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller"
+      },
+      "response": {
+        "title": "Språkmodeller för svenska i Göteborg | AI Sweden",
+        "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "project",
+        "lang": "sv",
+        "publishedAt": "2026-10-05T09:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Språkmodeller för svenska i Göteborg | AI Sweden\n\nAI Sweden i Göteborg bygger öppna språkmodeller.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-en-trucks",
-      "title": "Edge AI for safer trucks in Gothenburg",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "en",
-      "pageType": "news",
-      "score": 0.61,
-      "publishedAt": "2025-08-22T14:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "Researchers demonstrate edge AI for heavy vehicles near Gothenburg.",
-      "content": "# Edge AI for safer trucks in Gothenburg\n\nResearchers demonstrate edge AI for heavy vehicles near Gothenburg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-en-mobility",
-        "https://www.ri.se/fixture/rise-sv-batteri",
-        "https://www.ri.se/fixture/rise-sv-hamn"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/sv/nyheter/goteborg-batteriforskning"
+      },
+      "response": {
+        "title": "Ny batteriforskning i Göteborg | RISE",
+        "url": "https://www.ri.se/sv/nyheter/goteborg-batteriforskning",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "news",
+        "lang": "sv",
+        "publishedAt": "2025-08-20T10:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Ny batteriforskning i Göteborg | RISE\n\nForskning om batterisäkerhet i Göteborg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-en-port",
-      "title": "Autonomous ferries in Gothenburg harbour",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "en",
-      "pageType": "project",
-      "score": 0.56,
-      "publishedAt": "2025-02-11T07:45:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "The project tests autonomous ferries and sensing in Gothenburg harbour.",
-      "content": "# Autonomous ferries in Gothenburg harbour\n\nThe project tests autonomous ferries and sensing in Gothenburg harbour.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-sv-raddning",
-        "https://www.ai.se/fixture/ai-sv-sprak",
-        "https://www.ai.se/fixture/ai-en-brief"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/sv/nyheter/goteborg-ai-vecka"
+      },
+      "response": {
+        "title": "AI-vecka i Göteborg | AI Sweden",
+        "url": "https://www.ai.se/sv/nyheter/goteborg-ai-vecka",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "news",
+        "lang": "sv",
+        "publishedAt": "2024-03-01T11:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# AI-vecka i Göteborg | AI Sweden\n\nAI Sweden arrangerar AI-vecka i Göteborg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ri.se/fixture/rise-en-seminar",
-      "title": "Gothenburg AI seminar series",
-      "source": "rise",
-      "sourceName": "RISE",
-      "lang": "en",
-      "pageType": "event",
-      "score": 0.42,
-      "publishedAt": "2025-05-03T15:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Gothenburg"
-      ],
-      "snippet": "Open seminar series on applied AI in Gothenburg.",
-      "content": "# Gothenburg AI seminar series\n\nOpen seminar series on applied AI in Gothenburg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-sv-energi",
-        "https://www.ai.se/fixture/ai-en-health",
-        "https://www.ai.se/fixture/ai-sv-workshop"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/sv/event/goteborg-ai-summit"
+      },
+      "response": {
+        "title": "AI Summit Göteborg | RISE",
+        "url": "https://www.ri.se/sv/event/goteborg-ai-summit",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "event",
+        "lang": "sv",
+        "publishedAt": "2023-05-01T12:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# AI Summit Göteborg | RISE\n\nMötesplats om AI i Göteborg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-sv-sprak",
-      "title": "Språkmodeller för svensk industri",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "sv",
-      "pageType": "project",
-      "score": 0.59,
-      "publishedAt": "2025-10-09T11:20:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "AI Sweden samarbetar med Göteborgsbaserade företag om svenska språkmodeller.",
-      "content": "# Språkmodeller för svensk industri\n\nAI Sweden samarbetar med Göteborgsbaserade företag om svenska språkmodeller.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-en-port",
-        "https://www.ri.se/fixture/rise-en-trucks",
-        "https://www.ri.se/fixture/rise-en-seminar"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/sv/event/goteborg-hackathon"
+      },
+      "response": {
+        "title": "Hackathon i Göteborg | AI Sweden",
+        "url": "https://www.ai.se/sv/event/goteborg-hackathon",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "event",
+        "lang": "sv",
+        "publishedAt": "2026-06-01T13:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Hackathon i Göteborg | AI Sweden\n\nHackathon i Göteborg för AI-talanger.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-sv-raddning",
-      "title": "AI i räddningstjänsten i Göteborg",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "sv",
-      "pageType": "news",
-      "score": 0.53,
-      "publishedAt": "2025-03-27T13:10:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "Pilotprojekt med räddningstjänsten i Göteborg och AI Sweden.",
-      "content": "# AI i räddningstjänsten i Göteborg\n\nPilotprojekt med räddningstjänsten i Göteborg och AI Sweden.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-sv-batteri",
-        "https://www.ri.se/fixture/rise-sv-hamn",
-        "https://www.ri.se/fixture/rise-sv-event"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/sv/sida/goteborg-kontakt"
+      },
+      "response": {
+        "title": "Kontakt Göteborg | RISE",
+        "url": "https://www.ri.se/sv/sida/goteborg-kontakt",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "page",
+        "lang": "sv",
+        "publishedAt": "2022-01-01T14:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Kontakt Göteborg | RISE\n\nKontaktuppgifter för RISE i Göteborg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-sv-workshop",
-      "title": "Workshop om generativ AI i Göteborg",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "sv",
-      "pageType": "event",
-      "score": 0.39,
-      "publishedAt": "2026-02-01T08:30:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg"
-      ],
-      "snippet": "Öppen workshop om generativ AI i Göteborg.",
-      "content": "# Workshop om generativ AI i Göteborg\n\nÖppen workshop om generativ AI i Göteborg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-sv-sprak",
-        "https://www.ai.se/fixture/ai-en-brief",
-        "https://www.ai.se/fixture/ai-en-summit"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/en/project/gothenburg-maritime-ai"
+      },
+      "response": {
+        "title": "Maritime AI in Gothenburg | RISE",
+        "url": "https://www.ri.se/en/project/gothenburg-maritime-ai",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "project",
+        "lang": "en",
+        "publishedAt": "2026-09-20T15:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Maritime AI in Gothenburg | RISE\n\nMaritime AI project in Gothenburg with Göteborg partners.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-en-health",
-      "title": "Federated learning for hospitals in Gothenburg",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "en",
-      "pageType": "project",
-      "score": 0.6,
-      "publishedAt": "2025-07-14T10:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "AI Sweden and Gothenburg hospitals test federated learning for healthcare.",
-      "content": "# Federated learning for hospitals in Gothenburg\n\nAI Sweden and Gothenburg hospitals test federated learning for healthcare.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-sv-workshop",
-        "https://www.ai.se/fixture/ai-en-mobility"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/en/project/gothenburg-language-lab"
+      },
+      "response": {
+        "title": "Language Lab in Gothenburg | AI Sweden",
+        "url": "https://www.ai.se/en/project/gothenburg-language-lab",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "project",
+        "lang": "en",
+        "publishedAt": "2024-05-01T16:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Language Lab in Gothenburg | AI Sweden\n\nLanguage lab in Gothenburg for Nordic AI.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-en-summit",
-      "title": "Gothenburg AI summit 2026",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "en",
-      "pageType": "event",
-      "score": 0.48,
-      "publishedAt": "2026-01-28T09:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "Annual AI summit in Gothenburg bringing together researchers and startups.",
-      "content": "# Gothenburg AI summit 2026\n\nAnnual AI summit in Gothenburg bringing together researchers and startups.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-en-trucks",
-        "https://www.ri.se/fixture/rise-en-seminar",
-        "https://www.ai.se/fixture/ai-sv-raddning"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/en/news/gothenburg-clean-transport"
+      },
+      "response": {
+        "title": "Clean transport in Gothenburg | RISE",
+        "url": "https://www.ri.se/en/news/gothenburg-clean-transport",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "news",
+        "lang": "en",
+        "publishedAt": "2025-11-15T17:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Clean transport in Gothenburg | RISE\n\nClean transport research in Gothenburg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-en-mobility",
-      "title": "Shared mobility data in Gothenburg",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "en",
-      "pageType": "project",
-      "score": 0.52,
-      "publishedAt": "2024-12-05T16:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Göteborg",
-        "Gothenburg"
-      ],
-      "snippet": "AI Sweden publishes a report on shared mobility data in Gothenburg.",
-      "content": "# Shared mobility data in Gothenburg\n\nAI Sweden publishes a report on shared mobility data in Gothenburg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ri.se/fixture/rise-sv-hamn",
-        "https://www.ri.se/fixture/rise-sv-event",
-        "https://www.ri.se/fixture/rise-sv-energi"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/en/news/gothenburg-ai-talent"
+      },
+      "response": {
+        "title": "AI talent in Gothenburg | AI Sweden",
+        "url": "https://www.ai.se/en/news/gothenburg-ai-talent",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "news",
+        "lang": "en",
+        "publishedAt": "2026-12-01T18:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# AI talent in Gothenburg | AI Sweden\n\nAI talent programme in Gothenburg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
     },
     {
-      "url": "https://www.ai.se/fixture/ai-en-brief",
-      "title": "Weekly AI brief from Gothenburg",
-      "source": "ai_sweden",
-      "sourceName": "AI Sweden",
-      "lang": "en",
-      "pageType": "news",
-      "score": 0.36,
-      "publishedAt": "2025-04-02T06:00:00+00:00",
-      "publishedAtSource": "fixture",
-      "fetchedAt": "2026-01-02T03:00:00+00:00",
-      "contentType": "html",
-      "matches": [
-        "Gothenburg"
-      ],
-      "snippet": "Weekly news brief summarising AI events in Gothenburg.",
-      "content": "# Weekly AI brief from Gothenburg\n\nWeekly news brief summarising AI events in Gothenburg.\n\nDetta är ett testfixture-dokument för Göteborg och Gothenburg.",
-      "related": [
-        "https://www.ai.se/fixture/ai-en-summit",
-        "https://www.ri.se/fixture/rise-en-port"
-      ]
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ri.se/en/event/gothenburg-robotics-days"
+      },
+      "response": {
+        "title": "Robotics Days Gothenburg | RISE",
+        "url": "https://www.ri.se/en/event/gothenburg-robotics-days",
+        "source": "rise",
+        "sourceName": "RISE",
+        "pageType": "event",
+        "lang": "en",
+        "publishedAt": "2024-01-01T19:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# Robotics Days Gothenburg | RISE\n\nRobotics Days in Gothenburg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
+    },
+    {
+      "tool": "get_document",
+      "match": {
+        "url": "https://www.ai.se/en/page/gothenburg-office"
+      },
+      "response": {
+        "title": "AI Sweden Gothenburg office | AI Sweden",
+        "url": "https://www.ai.se/en/page/gothenburg-office",
+        "source": "ai_sweden",
+        "sourceName": "AI Sweden",
+        "pageType": "page",
+        "lang": "en",
+        "publishedAt": "2021-06-01T20:00:00+00:00",
+        "publishedAtSource": "meta",
+        "fetchedAt": "2026-12-20T04:00:00+00:00",
+        "contentType": "html",
+        "content": "# AI Sweden Gothenburg office | AI Sweden\n\nAI Sweden office in Gothenburg.\n\nSyntetiskt testinnehåll för offline-tester.",
+        "truncated": false,
+        "bytesReplacedAt": null,
+        "contentNote": null,
+        "extractionMethod": null
+      }
+    },
+    {
+      "tool": "find_similar",
+      "match": {
+        "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller"
+      },
+      "response": {
+        "seedUrl": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller",
+        "count": 3,
+        "results": [
+          {
+            "title": "AI-styrd hamnlogistik i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "Projektet utvecklar AI för hamnlogistik i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Nordic AI corridor in Gothenburg | AI Sweden",
+            "url": "https://www.ai.se/en/project/nordic-ai-corridor",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.89,
+            "snippet": "Ett projekt om AI-samarbete i Göteborg/Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "AI-demo i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/event/goteborg-ai-demo",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "event",
+            "lang": "sv",
+            "score": 0.76,
+            "snippet": "Demonstration av AI i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_similar",
+      "match": {
+        "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai"
+      },
+      "response": {
+        "seedUrl": "https://www.ri.se/sv/projekt/goteborg-hamn-ai",
+        "count": 3,
+        "results": [
+          {
+            "title": "Språkmodeller för svenska i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "AI Sweden i Göteborg bygger öppna språkmodeller.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Nordic AI corridor in Gothenburg | AI Sweden",
+            "url": "https://www.ai.se/en/project/nordic-ai-corridor",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.89,
+            "snippet": "Ett projekt om AI-samarbete i Göteborg/Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Energi-AI i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-energi-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "Energioptimeringsprojekt i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_similar",
+      "match": {
+        "url": "https://www.ri.se/en/project/gothenburg-maritime-ai"
+      },
+      "response": {
+        "seedUrl": "https://www.ri.se/en/project/gothenburg-maritime-ai",
+        "count": 3,
+        "results": [
+          {
+            "title": "AI-styrd hamnlogistik i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-hamn-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "Projektet utvecklar AI för hamnlogistik i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Energi-AI i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-energi-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.85,
+            "snippet": "Energioptimeringsprojekt i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Autonomous ferries in Gothenburg | RISE",
+            "url": "https://www.ri.se/en/news/gothenburg-autonomous-ferries",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "news",
+            "lang": "en",
+            "score": 0.73,
+            "snippet": "Autonoma färjor i Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_similar",
+      "match": {
+        "url": "https://www.ai.se/en/project/gothenburg-language-lab"
+      },
+      "response": {
+        "seedUrl": "https://www.ai.se/en/project/gothenburg-language-lab",
+        "count": 3,
+        "results": [
+          {
+            "title": "Språkmodeller för svenska i Göteborg | AI Sweden",
+            "url": "https://www.ai.se/sv/projekt/goteborg-sprakmodeller",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "AI Sweden i Göteborg bygger öppna språkmodeller.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Nordic AI corridor in Gothenburg | AI Sweden",
+            "url": "https://www.ai.se/en/project/nordic-ai-corridor",
+            "source": "ai_sweden",
+            "sourceName": "AI Sweden",
+            "pageType": "project",
+            "lang": "en",
+            "score": 0.89,
+            "snippet": "Ett projekt om AI-samarbete i Göteborg/Gothenburg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          },
+          {
+            "title": "Energi-AI i Göteborg | RISE",
+            "url": "https://www.ri.se/sv/projekt/goteborg-energi-ai",
+            "source": "rise",
+            "sourceName": "RISE",
+            "pageType": "project",
+            "lang": "sv",
+            "score": 0.8,
+            "snippet": "Energioptimeringsprojekt i Göteborg.",
+            "fetchedAt": "2026-12-20T04:00:00+00:00"
+          }
+        ]
+      }
     }
   ]
 }

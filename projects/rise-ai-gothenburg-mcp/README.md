@@ -1,228 +1,161 @@
-# RISE/AI Sweden Gothenburg MCP
+# RISE/AI Sweden Gothenburg MCP project
 
-Ett körbart MCP-projekt i två delar:
+Ett litet, körbart MCP-projekt i två delar:
 
-1. **Vår MCP-server** (`server/`) som exponerar MCP över **Streamable HTTP** på
-   `0.0.0.0:8765` med sökvägen `/mcp` (dokumenterad URL i drift:
-   `http://192.168.0.100:8765/mcp`). Servern är en tunn proxy mot den publika
-   RISE/AI Sweden-MCP:en och bygger inget eget index, inga egna embeddings och
-   crawl­ar inte `ri.se`/`ai.se`.
-2. **En Python-klient** (`client/`) för Windows (Python 3.13, ren Python + pip)
-   som ansluter över Streamable HTTP till vår server, söker brett efter Göteborg
-   (både "Göteborg" och "Gothenburg", sv + en, RISE + AI Sweden), rangordnar
-   artiklarna deterministiskt, hämtar relaterade artiklar och skriver den
-   svenska Markdown-rapporten `docs/research/rise-ai-sweden-goteborg.md`.
+1. **Vår MCP-server** (`rise_gbg_mcp.server`) över **stdio** med tre verktyg:
+   - `search_gothenburg` — söker efter både `Göteborg` och `Gothenburg` (sv + en,
+     RISE + AI Sweden), slår ihop och deduplicerar på URL.
+   - `find_related` — relaterade artiklar för en uppströms-känd URL (`find_similar`).
+   - `get_document` — hämtar ett dokument inkl. metadata och innehåll.
+2. **MCP-klienten** (`rise_gbg_mcp.client`) som ansluter till **vår** server över
+   stdio, rangordnar artiklarna deterministiskt, hämtar publiceringsdatum och
+   relaterade artiklar och skriver en svensk Markdown-rapport (standard:
+   `docs/research/rise-ai-sweden-goteborg.md`).
 
 Allt innehåll kommer uteslutande från den publika, autentiseringsfria
-RISE/AI Sweden-MCP:en `https://rise-ai-sweden.jardenberg.org/api/mcp`
-(uppströms verktyg verifierade vid bygget: `search_swedish_ai`, `find_similar`,
-`find_mentions`, `get_document`, `list_latest`, `list_sources`, `server_info`).
-Innehållet tillhör RISE och AI Sweden – citera alltid titel, källa och URL.
+RISE/AI Sweden-MCP:en `https://rise-ai-sweden.jardenberg.org/api/mcp`.
+Projektet bygger inget eget index, inga embeddings och crawlar inte `ri.se`/`ai.se`.
+Innehållet tillhör RISE och AI Sweden — citera alltid titel, källa och URL.
 
-## Verktyg i vår MCP-server
+## Installation
 
-Alla verktyg svarar med JSON-objekt (MCP `structuredContent` + JSON-text) med
-normaliserade nyckelnamn i snake_case. Artikelposter innehåller minst `title`,
-`url`, `source` (`rise`/`ai_sweden`), `source_name`, `lang`, `page_type`,
-`score` (uppströms relevans), `snippet`, `fetched_at` samt `published_at` när
-uppströmsdata har ett publiceringsdatum (annars `null`).
-
-| Verktyg | Parametrar | Retur | Uppströmsverktyg |
-|---|---|---|---|
-| `search_gothenburg` | `query` (str, standard `Göteborg`; använd även `Gothenburg`), `source` (`rise`\|`ai_sweden`), `lang` (`sv`\|`en`), `page_type` (`event`\|`news`\|`project`\|`page`), `limit` (1–50, standard 20) | `{query, source, lang, page_type, count, results: [artikelposter]}` | `search_swedish_ai` |
-| `find_related` | `url` (träff-URL) **eller** `term` (sökterm), `source`, `lang`, `limit` (1–25, standard 5) | `{mode: "similar"\|"mentions", seed_url, term, count, results: [artikelposter]}` | `find_similar` / `find_mentions` |
-| `get_document` | `url` (krävs), `include_content` (bool, standard `true`) | En normaliserad dokumentpost med `title`, `url`, `source`, `page_type`, `lang`, `published_at`, `content_type` och `content` (utelämnas om `include_content=false`) | `get_document` |
-
-Fel (timeout, uppströmsfel, rate limit, ogiltiga argument) returneras som
-tydliga MCP-verktygsfel (`isError: true`) med läsbar text – servern kraschar inte.
-
-## 1. Installation på Windows (Python 3.13)
-
-Kör från repos roten i PowerShell (kräver Python 3.13 med `venv`/`pip`):
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r projects\rise-ai-gothenburg-mcp\client\requirements.txt
-```
-
-Beroendet är exakt pinnat i `client/requirements.txt` (`mcp==2.4.0`; officiella
-MCP Python-SDK:n drar in övriga rena Python-paket). Klienten har inga
-Linux-specifika antaganden och använder bara Python-standardbiblioteket utöver
-`mcp`.
-
-## 2. Starta MCP-servern lokalt (utveckling)
-
-Installera serverns beroenden och starta Streamable HTTP-servern:
+Körs från repos roten (kräver Python 3.14 med `venv`/`pip`):
 
 ```bash
 cd projects/rise-ai-gothenburg-mcp
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m server
+.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+cd ../..
 ```
 
-Servern lyssnar då på `0.0.0.0:8765` på sökvägen `/mcp`. Konfiguration via
-miljövariabler:
+Beroendena är exact-pinnade i `requirements.txt` och `requirements-dev.txt`.
+`.venv/` är gitignorerad.
 
-| Variabel | Standard | Betydelse |
-|---|---|---|
-| `MCP_HOST` | `0.0.0.0` | Adress servern lyssnar på |
-| `MCP_PORT` | `8765` | Port |
-| `MCP_PATH` | `/mcp` | Sökväg för Streamable HTTP |
-| `MCP_TRANSPORT` | `http` | `http` (Streamable HTTP) eller `stdio` (endast lokal utveckling) |
-| `UPSTREAM_MCP_URL` | `https://rise-ai-sweden.jardenberg.org/api/mcp` | Uppströms MCP (enda datakällan) |
-| `UPSTREAM_TIMEOUT_SECONDS` | `15` | Timeout per uppströmsanrop |
-| `UPSTREAM_RATE_LIMIT` | `50` | Max antal uppströmsanrop per fönster |
-| `UPSTREAM_RATE_WINDOW_SECONDS` | `300` | Fönsterlängd i sekunder |
-| `UPSTREAM_RETRY_AFTER_DEFAULT_SECONDS` | `60` | Standardväntan vid 429 utan `Retry-After` |
-
-Stdio finns bara som valfri lokal utvecklingstransport:
+## Starta vår MCP-server (stdio)
 
 ```bash
-MCP_TRANSPORT=stdio .venv/bin/python -m server
+PYTHONPATH=projects/rise-ai-gothenburg-mcp \
+  projects/rise-ai-gothenburg-mcp/.venv/bin/python -m rise_gbg_mcp.server
 ```
 
-Klienten i drift använder **aldrig** stdio och startar ingen lokal server.
+Servern talar MCP över stdio (JSON-RPC på stdin/stdout). Streamable HTTP är
+medvetet inte påslaget som standard.
 
-## 3. Driftsätt på NAS:en via Dockhand
+## Kör klienten och generera/förnya rapporten
 
-Tjänsten körs som en **egen** stack `agent-office-mcp` med
-`infra/dockhand/mcp-compose.yml` (image `python:3.14-alpine`, port
-`8765:8765`, projektmappen monterad från
-`/volume1/docker/agent-office/workspace/projects/rise-ai-gothenburg-mcp`).
-Den befintliga `agent-office`-stacken ändras inte. Inga hemligheter behövs.
+Från repos roten:
 
-Se den fullständiga svenska driftsättningsinstruktionen (förutsättningar,
-Dockhand-API med PowerShell-exempel, GUI-steg, uppdatering och felsökning) i
-[`infra/README.md`](../../infra/README.md#mcp-tjänst-riseai-sweden-göteborg-agent-office-mcp).
-
-Kort: uppdatera repot på NAS:en, skapa stacken `agent-office-mcp` med
-compose-filen och kontrollera att `http://192.168.0.100:8765/mcp` är nåbar från
-LAN:et. Fabriksagenterna deployar inte själva – operatören driftsätter efter
-merge.
-
-## 4. Kör klienten från Windows mot NAS-URL:en
-
-Standard-URL:en är den publicerade NAS-adressen
-`http://192.168.0.100:8765/mcp`. Från repos roten:
-
-```powershell
-.\.venv\Scripts\python.exe projects\rise-ai-gothenburg-mcp\client\gothenburg_report.py
+```bash
+PYTHONPATH=projects/rise-ai-gothenburg-mcp \
+  projects/rise-ai-gothenburg-mcp/.venv/bin/python -m rise_gbg_mcp.client \
+  --output docs/research/rise-ai-sweden-goteborg.md
 ```
 
-Rapporten skrivs till `docs\research\rise-ai-sweden-goteborg.md` (sökvägen är
-relativ till arbetskatalogen; kör därför från repos roten).
+`--output` är valfritt och standard är just
+`docs/research/rise-ai-sweden-goteborg.md`. Klienten startar själv vår server
+som underprocess över stdio och skriver rapporten när hela kedjan lyckats. Vid
+fel skrivs ett strukturerat JSON-fel till stderr och ingångskoden blir 1; ingen
+ofullständig eller påhittad rapport skrivs.
 
-URL:en kan ändras med flaggan `--mcp-url` eller miljövariabeln `MCP_SERVER_URL`
-(flaggan har högst prioritet):
+För att **förnya** rapporten: kör samma klientkommando igen (ingen schemaläggning
+eller automatisk uppdatering ingår).
 
-```powershell
-# Egen flagga (t.ex. lokal server eller annan port)
-.\.venv\Scripts\python.exe projects\rise-ai-gothenburg-mcp\client\gothenburg_report.py `
-  --mcp-url http://192.168.0.100:8765/mcp
+## Verktygens JSON-format
 
-# Miljövariabel
-$env:MCP_SERVER_URL = "http://192.168.0.100:8765/mcp"
-.\.venv\Scripts\python.exe projects\rise-ai-gothenburg-mcp\client\gothenburg_report.py
-```
+Alla verktyg returnerar JSON som text. Fel returneras alltid som
+`{"error": {"type": "...", "message": "..."}}` i stället för att krascha.
 
-Andra användbara flaggor: `--output <sökväg>` (standard
-`docs/research/rise-ai-sweden-goteborg.md`). Klienten ansluter via Streamable
-HTTP (`mcp.Client` mot URL:en), söker 2 sökord × 2 språk × 2 källor = 8
-sökningar, rangordnar deterministiskt, hämtar metadata/publiceringsdatum med
-`get_document` för topplistan och relaterade artiklar med `find_related` för de
-högsta träffarna.
+| Verktyg | Indata | Utdata |
+|---|---|---|
+| `search_gothenburg` | `source`: `all`\|`rise`\|`ai_sweden` (standard `all`); `lang`: `all`\|`sv`\|`en` (standard `all`); `limit`: 1–50 (standard 20) | JSON-array av artiklar med `title`, `url`, `source`, `page_type`, `published`, `summary`, `relevance` m.m. |
+| `find_related` | `url` (krävs); `limit`: 1–10 (standard 5) | JSON-array av relaterade artiklar med samma fält plus `relation` |
+| `get_document` | `url` (krävs) | JSON-objekt med `title`, `url`, `source`, `page_type`, `published`, `content`, `metadata` |
 
-## 5. Förnya rapporten
+Beteende mot uppströms:
 
-Rapporten är alltid genererad av skriptet och ska inte redigeras för hand.
-För att förnya den: kör samma klientkommando igen från repos roten. Servern
-hämtar alltid färska svar från uppströms-MCP:en (ingen egen cache och ingen
-schemaläggning ingår). Se till att MCP-containern kör på NAS:en först.
+- Varje uppströmsanrop har **30 s timeout**.
+- Anrop serialiseras och har minst **2 s mellanrum**.
+- Vid rate limit (HTTP 429 / rate-limit-signal) väntas minst **60 s** (eller
+  `Retry-After` om längre) och anropet görs om **en gång**; därefter returneras
+  ett strukturerat fel.
+- En uppströms-MCP-session återanvänds per serverprocess (ett initialize-handshake
+  och ett POST-anrop per verktygsanrop), så en full klientkörning stannar väl
+  under gränsen 60 anrop / 5 min. Klienten gör 2 sökningar, hämtar
+  dokumentmetadata för kandidater (högst 30, normalt 10–20) och 3
+  relaterade-sökningar (tak 40 anrop inkl. en rate-limit-återförsökning).
 
-```powershell
-.\.venv\Scripts\python.exe projects\rise-ai-gothenburg-mcp\client\gothenburg_report.py `
-  --output docs\research\rise-ai-sweden-goteborg.md
-```
+## Rangordning och urval
 
-Rapporten innehåller H1, ISO-8601-körningsdatum, sammanfattning, metod och
-urvalskriterier för "viktig", rangordnad lista (titel, källa, sidtyp,
-publiceringsdatum, URL, varför viktig), relaterade artiklar med koppling och
-URL, förbehåll samt en genererad-av-footer med kommando och datum.
+Deterministisk, metadata-baserad poängsättning (inga embeddings; uppströms
+relevanspoäng ignoreras):
 
-## 6. Exempel på utdata
+- sökord (`Göteborg`/`Gothenburg`, skiftlägesokänsligt) i titeln **+3**, i
+  sammanfattningen **+1**;
+- sidtyp: `project` **+3**, `news` **+2**, `event` **+1**, `page` **+1**;
+- publicerad inom 12 månader före kördatum **+2**, inom 36 månader **+1**, annars 0;
+- lika poäng sorteras alfabetiskt på `(källa, titel)`.
 
-Utdrag ur den skriptgenererade rapporten `docs/research/rise-ai-sweden-goteborg.md`
-(förkortad – se filen i repot för hela listan med alla artiklar och relaterade
-länkar):
-
-```markdown
-# Viktiga och relaterade RISE/AI Sweden-artiklar om Göteborg
-
-- **Körningsdatum (ISO 8601):** 2026-12-22T18:16:12Z
-- **MCP-server:** http://127.0.0.1:8765/mcp
-- **Uppströms datakälla:** https://rise-ai-sweden.jardenberg.org/api/mcp
-- **Sökord:** `Göteborg`, `Gothenburg`
-
-## Sammanfattning
-
-Rapporten listar **12 viktiga artiklar** om Göteborg/Gothenburg från RISE och
-AI Sweden (RISE: 6, AI Sweden: 6) samt **18 relaterade artiklar**.
-
-## Rangordnade viktiga artiklar
-
-### 1. Tranzero Energy - industriell elsamverkan | AI Sweden
-
-- **Källa:** AI Sweden (`ai_sweden`)
-- **Sidtyp:** project
-- **Publicerad:** okänt (saknas i uppströmsdata)
-- **URL:** <https://www.ai.se/sv/projekt/tranzero-energy-industriell-elsamverkan>
-- **Viktighetspoäng:** 9.593
-- **Varför viktig:** Hittad med både Göteborg och Gothenburg i 2 av 8 sökkombinationer; språk sv; sidtyp project; uppströmsrelevans 0.046.
-
-### 2. Kunskapsdelning mellan Kanada och Sverige stärker vårdens användning av AI | AI Sweden
-
-- **Källa:** AI Sweden (`ai_sweden`)
-- **Sidtyp:** news
-- **Publicerad:** 2024-06-24
-- **URL:** <https://www.ai.se/sv/nyheter/kunskapsdelning-mellan-kanada-och-sverige-starker-vardens-anvandning-av-ai>
-- **Viktighetspoäng:** 9.591
-- **Varför viktig:** Hittad med både Göteborg och Gothenburg i 2 av 8 sökkombinationer; språk sv; sidtyp news; uppströmsrelevans 0.045.
-
-## Relaterade artiklar
-
-### Relaterad till "Tranzero Energy - industriell elsamverkan | AI Sweden"
-
-- **Kapacitetskarta av elnätet för kommunal planering | AI Sweden** — AI Sweden (`ai_sweden`) — sidtyp project — <https://www.ai.se/sv/projekt/kapacitetskarta-av-elnatet-kommunal-planering>
-  - **Koppling:** Relaterad till "Tranzero Energy - industriell elsamverkan | AI Sweden" via find_related/find_similar (likhet 0.8761).
-```
-
-## Rate limit, felhantering och attribution
-
-- **Rate limit:** uppströms gäller 60 anrop per 5 minuter per IP. Vår server
-  har en rullande budget på högst **50 anrop per 5 minuter** (säkerhetsmarginal)
-  och svarar med ett tydligt fel om budgeten är slut. Vid HTTP 429 läses
-  `Retry-After` (standard 60 s), servern väntar och gör **ett** nytt försök och
-  returnerar därefter ett rent verktygsfel. Klienten väntar och gör ett nytt
-  försök om servern signalerar rate limit.
-- **Timeout:** varje uppströmsanrop har ca **15 sekunders** timeout och
-  rapporteras som ett rent MCP-verktygsfel.
-- **Attribution:** allt innehåll tillhör RISE och AI Sweden. Rapporten citerar
-  titel, källa och URL för varje artikel; inga längre utdrag eller
-  återpublicering sker. Projektet bygger inget eget index, inga embeddings och
-  crawl­ar inte källsidorna.
+Topp 10 bildar den rangordnade listan. Om alla tio kommer från en källa men den
+andra källan har träffar lyfts den bästa träffen från den saknade källan in
+(balansregeln). Publiceringsdatum hämtas med `get_document` för de utvalda
+artiklarna eftersom uppströms sökverktyg inte returnerar datum; kandidater utan
+verifierbart publiceringsdatum hoppas över och nästa rankade kandidat med datum
+fyller platsen (nyheter/evenemang provas först). Relaterade artiklar hämtas med
+`find_related` för de tre högst rankade träffarna och dedupliceras mot den
+rankade listan och varandra.
 
 ## Tester och gate
 
-Testerna är helt offline (fixtures i `tests/fixtures/`) och inkluderar ett
-HTTP-integrationstest som startar en fixture-baserad stub-uppström och vår
-server på `127.0.0.1` med Streamable HTTP och låter klienten ansluta över HTTP:
+Alla tester är offline: uppströms-MCP:en mockas via
+`tests/fixtures/upstream_responses.json` genom test-seamen
+`RISE_GBG_UPSTREAM_FIXTURE=<fil.json>` (endast för tester; sätts aldrig i
+produktion). Inga hemligheter eller nätverksanrop krävs.
 
 ```bash
+# hela projektets check (skapar/återanvänder .venv, installerar pinnar, kör pytest)
 bash scripts/checks/mcp-gothenburg.sh
+
+# hela fabrikens gate (repovalidering + scripts/checks/*.sh)
+bash factory/checks.sh
+
+# riktad testsvit efter att beroenden installerats
+PYTHONPATH=projects/rise-ai-gothenburg-mcp \
+  projects/rise-ai-gothenburg-mcp/.venv/bin/python -m pytest \
+  projects/rise-ai-gothenburg-mcp/tests -q
 ```
 
-Skriptet installerar projektets pinnade beroenden, validerar
-`infra/dockhand/mcp-compose.yml` som YAML och kör pytest. Det körs automatiskt
-av `factory/checks.sh` i gaten. Inga externa nätverksanrop eller hemligheter
-krävs i testerna.
+Testfilerna: `test_upstream.py` (tid, timeout, rate-limit, fixture-seam,
+statisk importkontroll), `test_server_tools.py` (JSON-form och dedupe),
+`test_server_stdio.py` (riktig server över stdio), `test_ranking.py`,
+`test_report.py`, `test_report_file.py` (den committade rapportens struktur)
+och `test_client_pipeline.py` (hela kedjan offline).
+
+## Exempel på rapportutdata (förkortat)
+
+```markdown
+# Viktiga och relaterade RISE- och AI Sweden-artiklar om Göteborg
+
+Genererad av `projects/rise-ai-gothenburg-mcp`, kördatum `2026-12-22T...` (skriptgenererad – redigera inte för hand).
+
+## Sammanfattning
+Rapporten listar 10 rangordnade artiklar om Göteborg/Gothenburg från RISE och AI Sweden ...
+
+## Metod och urvalskriterier
+- **Söktermer:** "Göteborg", "Gothenburg" ...
+
+## Rangordnad lista
+| # | Titel | Källa | Sidtyp | Publicerad | URL | Varför viktig |
+|---:|---|---|---|---|---|---|
+| 1 | Exempeltitel om Göteborg | AI Sweden | project | 2026-11-01 | <https://www.ai.se/...> | Sökord i titeln ... Totalpoäng 8. |
+
+## Relaterade artiklar
+| Titel | URL | Källa | Sidtyp | Koppling |
+|---|---|---|---|---|
+| Exempel relaterad | <https://www.ri.se/...> | RISE | project | Relaterad till toppträffen #1 "..."; find_similar-likhet 0.940. |
+
+## Förbehåll
+- Innehållet tillhör RISE och AI Sweden. Citera alltid titel, källa och URL.
+```
+
+Den faktiska, genererade rapporten finns i
+[`docs/research/rise-ai-sweden-goteborg.md`](../../docs/research/rise-ai-sweden-goteborg.md).

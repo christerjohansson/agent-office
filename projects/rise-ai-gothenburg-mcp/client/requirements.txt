@@ -1,3 +1,0 @@
-# Runtime dependencies for the Windows MCP client (Python 3.13 compatible).
-# Only the official MCP Python SDK is required; connections use Streamable HTTP.
-mcp==2.4.0
