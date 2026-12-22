@@ -20,7 +20,8 @@ Filerna blir root-ägda (containern kör som root). Mappen
 
 | Variabel | Värde | Används till |
 |---|---|---|
-| `OPENROUTER_API_KEY` | OpenRouter-nyckel | LLM för alla agenter |
+| `OPENCODE_API_KEY` | OpenCode Go-nyckel (`oc_sk_...`) | **Primär LLM** för alla agenter: `opencode-go/glm-5.3` och `opencode-go/deepseek-v4.1-flash` |
+| `OPENROUTER_API_KEY` | OpenRouter-nyckel | Alternativ/fallback (DeepSeek, GLM, m.fl. via `openrouter/...`) |
 | `OPENCODE_SERVER_PASSWORD` | slumpad sträng | basic auth på `:4096` (mappas till `OPENCODE_PASSWORD`) |
 | `PIXEL_OFFICE_TOKEN` | slumpad sträng | `?token=...` för kontoret på `:4777` |
 | `GITHUB_TOKEN` | fine-grained PAT för `christerjohansson/agent-office` | `gh` i containern: issues, kommentarer, labels, PR, git push |
@@ -47,6 +48,7 @@ $body = @{
   forceRecreate = $true
   envVars = @(
     @{ key='OPENROUTER_API_KEY';        value=$env:OPENROUTER_API_KEY; isSecret=$true },
+    @{ key='OPENCODE_API_KEY';          value='oc_sk_...';             isSecret=$true },
     @{ key='OPENCODE_SERVER_PASSWORD';  value='...';                   isSecret=$true },
     @{ key='PIXEL_OFFICE_TOKEN';        value='...';                   isSecret=$true },
     @{ key='GITHUB_TOKEN';              value='...';                   isSecret=$true }

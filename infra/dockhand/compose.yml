@@ -29,8 +29,9 @@ services:
       - "4096:4096"   # OpenCode server / API (basic auth) — Desktop & Web
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY}
       OPENCODE_PASSWORD: ${OPENCODE_SERVER_PASSWORD}
-      OPENCODE_DEFAULT_MODEL: ${OPENCODE_DEFAULT_MODEL:-openrouter/anthropic/claude-sonnet-5.6}
+      OPENCODE_DEFAULT_MODEL: ${OPENCODE_DEFAULT_MODEL:-opencode-go/glm-5.3}
       PIXEL_OFFICE_HOST: 0.0.0.0
       PIXEL_OFFICE_PORT: "4777"
       PIXEL_OFFICE_TOKEN: ${PIXEL_OFFICE_TOKEN}

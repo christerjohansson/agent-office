@@ -16,7 +16,7 @@ mkdir -p "$CFG/plugins" \
 # Global OpenCode config (the project config lives in /workspace/.opencode/opencode.json).
 if [ ! -f "$CFG/opencode.json" ]; then
   cat > "$CFG/opencode.json" <<EOF
-{"model":"${OPENCODE_DEFAULT_MODEL:-openrouter/anthropic/claude-sonnet-5.6}","autoupdate":false}
+{"model":"${OPENCODE_DEFAULT_MODEL:-opencode-go/glm-5.3}","autoupdate":false}
 EOF
 fi
 

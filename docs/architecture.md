@@ -78,12 +78,18 @@ OpenCode-server i en container. Den följer mattpococks begrepp: **task**,
   (sessioner, verktygsanrop, filer, tokens/kostnad). Den patchade rollkartan
   ger våra agenter egna etiketter och rum.
 
-## Modellval (OpenRouter)
+## Modellval (OpenCode Go – open source-modeller)
 
 | Roll | Modell | Varför |
 |---|---|---|
-| orchestrator, approver, project-manager, designer, alla byggare, qa, reviewer-code, reviewer-security, compliance-officer | `anthropic/claude-sonnet-5.6` | kvalitet på planering, kod och granskning |
-| intake | `anthropic/claude-haiku-5.5` | snabb, billig triage per issue |
+| orchestrator, project-manager, designer, reviewer-code, reviewer-security, compliance-officer, approver | `opencode-go/glm-5.3` | GLM-5.3 (öppna vikter, 1M kontext): planering, granskning och slutbeslut. Oberoende modellfamilj från byggarna. |
+| intake, frontend-dev, backend-dev, programmer, qa-engineer | `opencode-go/deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 (öppna vikter, 1M kontext, agentisk): snabb och billig triage, kod och QA. |
+
+Modellerna nås via **OpenCode Go** (`opencode-go/...`, nyckel i `OPENCODE_API_KEY`).
+OpenRouter-nyckeln finns kvar som alternativ/fallback och kan användas genom att
+byta `model:` i agentfilerna, t.ex. `openrouter/deepseek/deepseek-v4.1-flash-1214`
+($0.15/$0.60 per miljon tokens) eller `openrouter/z-ai/glm-5.3` (mycket billig
+input). `python3 factory/bin/validate.py` vaktar modellvalet.
 
 Kostnaden per jobb syns i kontoret (tokens/kostnad från OpenCode).
 

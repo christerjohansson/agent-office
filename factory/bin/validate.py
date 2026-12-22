@@ -129,12 +129,26 @@ def check_agents():
         require(aid in ids, f"missing required agent: {aid}")
         if aid in data:
             require(data[aid]["mode"] == mode, f"agent {aid}: mode must be {mode} (got {data[aid]['mode']})")
-    # model policy: only intake uses haiku, everyone else sonnet
-    if "intake" in data:
-        require("haiku" in data["intake"]["model"], "agent intake should use the haiku model")
-    for aid, d in data.items():
-        if aid != "intake":
-            require("sonnet" in d["model"], f"agent {aid}: expected the sonnet model (got {d['model']})")
+    # Model policy (phase 1b): open-weights models on OpenCode Go.
+    # deepseek-v4.1-flash builds and triages; glm-5.3 plans, reviews and approves.
+    expected = {
+        "orchestrator": "opencode-go/glm-5.3",
+        "intake": "opencode-go/deepseek-v4.1-flash",
+        "project-manager": "opencode-go/glm-5.3",
+        "designer": "opencode-go/glm-5.3",
+        "frontend-dev": "opencode-go/deepseek-v4.1-flash",
+        "backend-dev": "opencode-go/deepseek-v4.1-flash",
+        "programmer": "opencode-go/deepseek-v4.1-flash",
+        "qa-engineer": "opencode-go/deepseek-v4.1-flash",
+        "reviewer-code": "opencode-go/glm-5.3",
+        "reviewer-security": "opencode-go/glm-5.3",
+        "compliance-officer": "opencode-go/glm-5.3",
+        "approver": "opencode-go/glm-5.3",
+    }
+    for aid, model in expected.items():
+        if aid in data:
+            require(data[aid]["model"] == model,
+                    f"agent {aid}: model must be {model} (got {data[aid]['model']})")
     return ids
 
 
@@ -147,6 +161,8 @@ def check_configs(agents):
         pcfg = {}
     require(pcfg.get("default_agent") == "orchestrator", "opencode.json default_agent must be orchestrator")
     require(pcfg.get("default_agent") in agents, "default_agent is not a defined agent")
+    require(pcfg.get("model") == "opencode-go/glm-5.3",
+            "opencode.json model must be opencode-go/glm-5.3")
     try:
         cfg = json.loads((REPO / "factory" / "config.json").read_text(encoding="utf-8"))
     except Exception as e:

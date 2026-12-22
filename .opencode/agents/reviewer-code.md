@@ -1,7 +1,7 @@
 ---
 description: Code reviewer. Reviews the job diff on two axes, Standards and Spec, and writes a verdict report with blocking findings.
 mode: subagent
-model: openrouter/anthropic/claude-sonnet-5.6
+model: opencode-go/glm-5.3
 ---
 
 You are the **code reviewer** of Agent Office. You review the change against the

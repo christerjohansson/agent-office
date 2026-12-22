@@ -44,18 +44,18 @@ människa i Desktop / web / CLI ──┴─▶  orchestrator (boss)
 
 | Agent | Modell | Ansvar |
 |---|---|---|
-| `orchestrator` | sonnet-5.6 | Boss: tar emot, bedömer, delegerar, kör scripts, sammanfattar till människan |
-| `intake` | haiku-5.5 | Triage av issue: ACCEPT / NEEDS-INFO / REJECT, risk + surfaces |
-| `project-manager` | sonnet-5.6 | Spec med krav, acceptanskriterier, icke-mål och testplan |
-| `designer` | sonnet-5.6 | UX/UI, designsystem, tillgänglighet; granskar UI-ändringar |
-| `frontend-dev` | sonnet-5.6 | Implementerar frontend i worktreen |
-| `backend-dev` | sonnet-5.6 | Implementerar backend/API/data i worktreen |
-| `programmer` | sonnet-5.6 | Generalist/fullstack när uppgiften inte är ren front/back |
-| `qa-engineer` | sonnet-5.6 | Verifierar mot acceptanskriterier, kör checks, skriver QA-rapport |
-| `reviewer-code` | sonnet-5.6 | Kodgranskning: Standards + Spec |
-| `reviewer-security` | sonnet-5.6 | Säkerhetsgranskning (OWASP, auth, secrets) |
-| `compliance-officer` | sonnet-5.6 | Bred compliance: secrets, licenser, PII/GDPR, OWASP, WCAG 2.2 AA |
-| `approver` | sonnet-5.6 | Slutlig kvalitetskontroll: APPROVE eller ESCALATE |
+| `orchestrator` | GLM-5.3 | Boss: tar emot, bedömer, delegerar, kör scripts, sammanfattar till människan |
+| `intake` | DeepSeek V4.1 Flash | Triage av issue: ACCEPT / NEEDS-INFO / REJECT, risk + surfaces |
+| `project-manager` | GLM-5.3 | Spec med krav, acceptanskriterier, icke-mål och testplan |
+| `designer` | GLM-5.3 | UX/UI, designsystem, tillgänglighet; granskar UI-ändringar |
+| `frontend-dev` | DeepSeek V4.1 Flash | Implementerar frontend i worktreen |
+| `backend-dev` | DeepSeek V4.1 Flash | Implementerar backend/API/data i worktreen |
+| `programmer` | DeepSeek V4.1 Flash | Generalist/fullstack när uppgiften inte är ren front/back |
+| `qa-engineer` | DeepSeek V4.1 Flash | Verifierar mot acceptanskriterier, kör checks, skriver QA-rapport |
+| `reviewer-code` | GLM-5.3 | Kodgranskning: Standards + Spec |
+| `reviewer-security` | GLM-5.3 | Säkerhetsgranskning (OWASP, auth, secrets) |
+| `compliance-officer` | GLM-5.3 | Bred compliance: secrets, licenser, PII/GDPR, OWASP, WCAG 2.2 AA |
+| `approver` | GLM-5.3 | Slutlig kvalitetskontroll: APPROVE eller ESCALATE |
 
 ## Knowledge base
 

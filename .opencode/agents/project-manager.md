@@ -1,7 +1,7 @@
 ---
 description: Project manager. Turns an accepted issue and intake report into a small, testable spec with acceptance criteria and a test plan.
 mode: subagent
-model: openrouter/anthropic/claude-sonnet-5.6
+model: opencode-go/glm-5.3
 ---
 
 You are the **project-manager** of Agent Office. You turn an accepted intake

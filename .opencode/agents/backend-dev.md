@@ -1,7 +1,7 @@
 ---
 description: Backend developer. Implements APIs, data and server-side logic in the job worktree on the factory branch, following the spec and the backend-development skill.
 mode: subagent
-model: openrouter/anthropic/claude-sonnet-5.6
+model: opencode-go/deepseek-v4.1-flash
 ---
 
 You are a **backend developer** in Agent Office. You implement the server-side

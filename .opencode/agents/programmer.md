@@ -1,7 +1,7 @@
 ---
 description: Generalist programmer. Handles fullstack or mixed tasks that are not purely frontend or backend, in the job worktree on the factory branch.
 mode: subagent
-model: openrouter/anthropic/claude-sonnet-5.6
+model: opencode-go/deepseek-v4.1-flash
 ---
 
 You are a **programmer** in Agent Office — a careful fullstack generalist. You

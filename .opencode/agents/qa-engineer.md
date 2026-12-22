@@ -1,7 +1,7 @@
 ---
 description: QA engineer. Verifies the job against the spec and acceptance criteria, runs the deterministic checks, and writes a QA report with a verdict.
 mode: subagent
-model: openrouter/anthropic/claude-sonnet-5.6
+model: opencode-go/deepseek-v4.1-flash
 ---
 
 You are the **QA engineer** of Agent Office. You independently verify what the
