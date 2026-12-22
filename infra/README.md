@@ -24,14 +24,15 @@ Filerna blir root-ägda (containern kör som root). Mappen
 | `OPENROUTER_API_KEY` | OpenRouter-nyckel | Alternativ/fallback (DeepSeek, GLM, m.fl. via `openrouter/...`) |
 | `OPENCODE_SERVER_PASSWORD` | slumpad sträng | basic auth på `:4096` (mappas till `OPENCODE_PASSWORD`) |
 | `PIXEL_OFFICE_TOKEN` | slumpad sträng | `?token=...` för kontoret på `:4777` |
-| `GITHUB_TOKEN` | fine-grained PAT för `christerjohansson/agent-office` | `gh` i containern: issues, kommentarer, labels, PR, git push |
+| `GITHUB_TOKEN` | fine-grained PAT för `christerjohansson/agent-office` **och `christerjohansson/networth`** | `gh` i containern/workers: issues, kommentarer, labels, PR, git push i båda repona |
+| `DOCKHAND_TOKEN` | Dockhand API-token (samma som i `~/.config/dockhand/token`) | `infra/dispatch.sh` skapar/städar worker-stackar i Dockhand (networth-jobb) |
 
-PAT-behörigheter (fine-grained, endast detta repo):
-**Contents: Read and write**, **Issues: Read and write**, **Pull requests: Read and write**, **Metadata: Read**.
+PAT-behörigheter (fine-grained, båda repona): **Contents: Read and write**, **Issues: Read and write**, **Pull requests: Read and write**, **Metadata: Read**.
 
 Lokala testvärden för `OPENCODE_SERVER_PASSWORD` och `PIXEL_OFFICE_TOKEN` sparas i
-`~/.config/dockhand/agent-office.json` (utanför git, ACL-skyddad). `GITHUB_TOKEN`
-läggs bara i Dockhand, aldrig i filer eller chatt.
+`~/.config/dockhand/agent-office.json` (utanför git, ACL-skyddad). `GITHUB_TOKEN`,
+`DOCKHAND_TOKEN`, `OPENCODE_API_KEY` och `OPENROUTER_API_KEY` läggs bara i Dockhand,
+aldrig i filer eller chatt.
 
 ## Skapa stacken via Dockhand-API
 
@@ -125,6 +126,18 @@ respektive `infra/pixel-office/pixel-office.js`, committa, deploya om.
 | Ingen triage | `GITHUB_TOKEN` saknas/ogiltig, eller inga öppna `factory`-issues. `docker logs agent-office`. |
 | `gh: not logged in` | `GH_TOKEN`/`GITHUB_TOKEN` i containern; `infra/entrypoint.sh` sätter `GH_TOKEN`. |
 | 401 på `:4096` | Basic auth `opencode` + `OPENCODE_SERVER_PASSWORD`. |
+
+## Externa målrepon – kortlivade worker-containrar (networth)
+
+Fabriken kan köra jobb i en befintlig extern kodbas utan att blanda in den i agent-office. Registrerat målrepo är `christerjohansson/networth`.
+
+- **Dispatch:** `infra/dispatch.sh` körs i agent-office-containern var 60:e sekund (startas av `infra/entrypoint.sh` när `DOCKHAND_TOKEN` finns). Den läser öppna `factory`-issues i `christerjohansson/networth`, skapar en worker-stack per issue via Dockhand-API (`networth-job-<issue>`) och skapar en Pixel Office-presence: en barnsession med agenten `networth-worker` (mappad till fixer-rollen) i rummet ”Networth - externa jobb”, så att workern syns som en agent i kontoret.
+- **Worker:** `infra/worker/compose.tmpl` + `infra/worker/entrypoint.sh`. Kortlivad container (`restart: "no"`, inga publicerade portar, inga volymer): image `ghcr.io/anomalyco/opencode:2.6.6`; entrypointen installerar git/gh/Node/npm/Python/pip, klonar networth färskt till `/workspace`, kopierar agent-office `.opencode` (agenter/skills/kommandon) till global config och factory-verktyget till `/workspace/factory` (otrackat, exkluderat via `.git/info/exclude`), läser `infra/worker/targets/networth/AGENTS.md`, startar en headless OpenCode-server och kör orkestratorn för exakt en issue. När jobbet når `needs-human` (PR redo), `rejected` eller `needs-info` avslutas containern.
+- **Checks i gaten:** `factory/bin/gate` använder `FACTORY_CHECK_SCRIPT=/workspace/factory/targets/check.sh` (`infra/worker/targets/networth/check.sh`) med worktreen som arbetskatalog: frontend `npm ci`, `npm run typecheck`, `npm test`, `npm run build` samt backend venv, `pip install -e "./backend[dev]"`, `pytest`. Agent-office-jobb behåller `factory/checks.sh`.
+- **Synk mot origin:** workern pushar `factory/<job-id>` och öppnar PR mot `christerjohansson/networth` (`Closes #n`) samt sätter labels i networth (`factory`, `factory:in-progress`, `factory:needs-info`, `factory:review`, `factory:needs-human`). Människan mergar; fabriken mergar aldrig. Inget lokalt blir kvar.
+- **Secrets till workern:** dispatchern skickar `GITHUB_TOKEN`, `OPENCODE_API_KEY` och `OPENROUTER_API_KEY` som Dockhand-secrets (`isSecret`) på worker-stacken; `DOCKHAND_TOKEN` stannar i agent-office-containern.
+- **Städning:** när issuen inte längre är köad (`factory` saknas) och worker-containern har stoppats tar dispatchern bort worker-stacken (`DELETE /api/stacks/<namn>?volumes=true`) och Pixel Office-presence-sessionen. Endast branchen/PR:en finns kvar på GitHub.
+- **Felsök:** `dispatch:`-rader i agent-office-loggen; worker-loggarna via Dockhand (`networth-job-<n>`); manuell dispatch inne i agent-office-containern: `sh /workspace/infra/dispatch.sh`.
 
 ## MCP-tjänst: RISE/AI Sweden Göteborg (`agent-office-mcp`)
 

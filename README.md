@@ -75,6 +75,7 @@ Pixel Office har nio fasta karaktärer. Så här mappas de till våra agenter
 | Fritz & Frieda | `frontend-dev`, `backend-dev`, `programmer` | Fixers – de två första samtidigt körande byggarna |
 | Dani | `designer` | Designer |
 | Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver`, `qa-engineer` | Reviewer – första reviewer-roll-sessionen (QA, granskare eller approver) |
+| **Networth-worker** | `networth-worker` | Fixers – Pixel Office-presence för en extern, kortlivad networth-worker-container |
 
 Alla våra agenter mappar nu till en standardplats. Temp-karaktärer dyker bara
 upp när platserna är upptagna: t.ex. fler än två samtidiga byggare (fixer),
@@ -138,8 +139,9 @@ Stacken `agent-office` körs via Dockhand på NAS:en:
 | `/volume1/docker/agent-office/state` | `/root/.local/state/opencode` | state |
 | `/volume1/docker/agent-office/cache` | `/root/.cache/opencode` | cache |
 
-- **Kontor:** `http://192.168.0.100:4777` (token) – pixel-office med våra roller.
+- **Kontor:** `http://192.168.0.100:4777` (token) - pixel-office med våra roller.
 - **OpenCode API / Desktop:** `http://192.168.0.100:4096` (basic auth `opencode` + lösenord).
+- **Externa jobb:** issues med label `factory` i `christerjohansson/networth` plockas automatiskt upp av `infra/dispatch.sh`, som startar en kortlivad worker-container (`networth-job-<n>`) med en färsk klon av networth, networths egna checks och en Pixel Office-presence (`networth-worker`). Se `infra/README.md`.
 - Se `infra/README.md` för drift, hemligheter och desktop-anslutning.
 
 ## Utveckling
