@@ -179,14 +179,16 @@ The office's permanent characters map to agents like this:
 |---|---|---|
 | Otto | `orchestrator` | orchestrator |
 | Ella & Emil | `explore`, `explorer` | explorer |
-| Lotte | `librarian` | librarian |
-| Orla | `oracle` | oracle |
+| Lotte | `librarian`, `intake` | librarian — external research; also takes intake triage when the desk is free |
+| Orla | `oracle`, `project-manager` | oracle — architecture/design consult; also takes the project-manager's spec work |
 | Fritz & Frieda | `frontend-dev`, `backend-dev`, `programmer` | fixer — first two concurrently running builders take their desks |
 | Dani | `designer` | designer |
-| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver` | reviewer — first reviewer-role session takes Rita's desk |
+| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver`, `qa-engineer` | reviewer — first reviewer-role session takes Rita's desk |
 
-`intake`, `project-manager`, `qa-engineer` and any extra concurrent builders
-or reviewers beyond the seats above appear as Temp characters.
+Every Agent Office agent now maps to a standard seat. Temp characters appear
+only when the seats are occupied: e.g. more than two concurrent builders
+(fixer), more than one concurrent QA/reviewer/approver (reviewer), or two
+oracle-role sessions at once (e.g. project-manager and oracle).
 
 ## Hard rules
 

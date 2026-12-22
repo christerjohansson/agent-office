@@ -70,17 +70,19 @@ Pixel Office har nio fasta karaktärer. Så här mappas de till våra agenter
 |---|---|---|
 | Otto | `orchestrator` | Boss/orchestrator (huvudsessionen) |
 | Ella & Emil | `explore`, `explorer` | Explorers – två platser; körs parallellt före spec |
-| Lotte | `librarian` | Librarian – extern research |
-| Orla | `oracle` | Oracle – arkitektur/designkonsult |
+| Lotte | `librarian`, `intake` | Librarian – extern research; tar också intake (issue-triage) när platsen är ledig |
+| Orla | `oracle`, `project-manager` | Oracle – arkitektur/designkonsult; tar också projektledarens spec-arbete |
 | Fritz & Frieda | `frontend-dev`, `backend-dev`, `programmer` | Fixers – de två första samtidigt körande byggarna |
 | Dani | `designer` | Designer |
-| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver` | Reviewer – första reviewer-sessionen |
+| Rita | `reviewer-code`, `reviewer-security`, `compliance-officer`, `approver`, `qa-engineer` | Reviewer – första reviewer-roll-sessionen (QA, granskare eller approver) |
 
-`intake`, `project-manager`, `qa-engineer` och eventuella extra samtidiga
-byggare/granskare utöver platserna visas som Temp-karaktärer. Rollkartan
-bygger på agent-ID:n, så Otto väljer dem med samma `subagent`-anrop som övriga
-(`explore`/`explorer` i par, `librarian` vid externa fakta, `oracle` vid
-medium/hög risk – se `factory-orchestration`-skillen).
+Alla våra agenter mappar nu till en standardplats. Temp-karaktärer dyker bara
+upp när platserna är upptagna: t.ex. fler än två samtidiga byggare (fixer),
+fler än en samtidig QA/granskare/approver (reviewer) eller när två
+oracle-roll-sessioner (t.ex. project-manager och oracle) körs samtidigt.
+Rollkartan bygger på agent-ID:n, så Otto väljer dem med samma `subagent`-anrop
+som övriga (`explore`/`explorer` i par, `librarian` vid externa fakta,
+`oracle` vid medium/hög risk – se `factory-orchestration`-skillen).
 
 ## Knowledge base
 
