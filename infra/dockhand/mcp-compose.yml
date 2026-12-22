@@ -8,6 +8,8 @@
 # Create/update the stack via Dockhand (see infra/README.md, section
 # "MCP-tjänst: RISE/AI Sweden Göteborg (agent-office-mcp)").
 
+name: agent-office-mcp
+
 services:
   rise-ai-gothenburg-mcp:
     image: python:3.14-alpine

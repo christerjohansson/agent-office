@@ -52,13 +52,22 @@ Linux-specifika antaganden och använder bara Python-standardbiblioteket utöver
 
 ## 2. Starta MCP-servern lokalt (utveckling)
 
-Installera serverns beroenden och starta Streamable HTTP-servern:
+Installera serverns beroenden och starta Streamable HTTP-servern (Linux/container):
 
 ```bash
 cd projects/rise-ai-gothenburg-mcp
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m server
+```
+
+Samma steg på Windows PowerShell:
+
+```powershell
+cd projects\rise-ai-gothenburg-mcp
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m server
 ```
 
 Servern lyssnar då på `0.0.0.0:8765` på sökvägen `/mcp`. Konfiguration via
