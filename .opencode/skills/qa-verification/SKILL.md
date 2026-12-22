@@ -21,7 +21,11 @@ orchestrator whether reviewers can start.
    diff against `origin/main`: `git diff origin/main...HEAD --stat` and the
    changed files.
 3. Verify every acceptance criterion from `spec.md`:
-   - run `bash factory/checks.sh` (from inside the worktree);
+   - run the repository's check command (from inside the worktree): in
+     agent-office `bash factory/checks.sh`; in an external target-repo job
+     use the check command in the target profile / `AGENTS.md` (for networth:
+     `bash /workspace/factory/targets/check.sh` with the worktree as working
+     directory);
    - run targeted tests the spec names;
    - exercise new behaviour through its real interface (CLI command, HTTP
      request, script, rendered HTML) — not only by reading code;
@@ -43,7 +47,7 @@ VERDICT: PASS|CHANGES
 - ...
 
 ## Checks
-Command: `bash factory/checks.sh` → exit code; summary line.
+Command: `<check command>` → exit code; summary line.
 
 ## Bugs
 ### Blocking
@@ -53,7 +57,7 @@ Command: `bash factory/checks.sh` → exit code; summary line.
 ```
 
 `CHANGES` is required if any criterion fails, any blocking bug exists, or
-`factory/checks.sh` fails. Do not block on style or preferences; the code
+the repository's check command fails. Do not block on style or preferences; the code
 reviewer covers quality.
 
 Reply with one line: `qa:<job-id>: <VERDICT> <n> findings`

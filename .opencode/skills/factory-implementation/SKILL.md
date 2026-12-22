@@ -44,9 +44,11 @@ see what you commit, push and write down.
   well-maintained, permissively licensed packages and record why in `build.md`.
 - No secrets, tokens, personal data or credentials in code, tests, logs or
   fixtures.
-- Run `bash factory/checks.sh` inside the worktree when useful. The gate runs
-  it again from the main checkout's copy; a green local run does not replace
-  the gate.
+- Run the repository's check inside the worktree when useful: `bash
+  factory/checks.sh` in agent-office jobs, or the check command in the target
+  profile/`AGENTS.md` for external target-repo jobs (networth: `bash
+  /workspace/factory/targets/check.sh` with the worktree as workdir). The
+  gate runs it again; a green local run does not replace the gate.
 
 ## Commit, push, PR
 

@@ -8,6 +8,7 @@ writes factory/jobs/<job-id>/round-<n>/checks.md.
 """
 import fnmatch
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -75,14 +76,19 @@ def main(argv):
         head = git(wt, "rev-parse", "--short", "HEAD").stdout.strip()
         base_sha = git(wt, "rev-parse", "--short", "origin/main").stdout.strip()
 
+    # Agent-office jobs use the tracked factory/checks.sh inside the worktree.
+    # External-repo workers set FACTORY_CHECK_SCRIPT to an absolute target check.
+    target_check = os.environ.get("FACTORY_CHECK_SCRIPT", "").strip()
+    checks_cmd = ["bash", target_check] if target_check else ["bash", "factory/checks.sh"]
+    checks_label = " ".join(checks_cmd)
     checks_rc = None
     checks_out = ""
     if not reasons:
-        res = subprocess.run(["bash", "factory/checks.sh"], cwd=str(wt), capture_output=True, text=True)
+        res = subprocess.run(checks_cmd, cwd=str(wt), capture_output=True, text=True)
         checks_rc = res.returncode
         checks_out = (res.stdout or "") + (res.stderr or "")
         if checks_rc != 0:
-            reasons.append(f"factory/checks.sh failed with exit code {checks_rc}")
+            reasons.append(f"{checks_label} failed with exit code {checks_rc}")
 
     passed = not reasons and checks_rc == 0
     verdict = "PASS" if passed else "FAIL"
@@ -93,7 +99,7 @@ def main(argv):
         f"- Verdict: **{verdict}**",
         f"- Job: `{job['id']}` — {job.get('title', '')}",
         f"- Commit: `{head if not reasons else 'n/a'}` (based on `origin/main` `{base_sha if not reasons else 'n/a'}`)",
-        f"- Checks: `bash factory/checks.sh` → exit {checks_rc if checks_rc is not None else 'not run'}",
+        f"- Checks: `{checks_label}` → exit {checks_rc if checks_rc is not None else 'not run'}",
     ]
     for r in reasons:
         lines.append(f"- FAIL: {r}")

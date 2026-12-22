@@ -1,0 +1,26 @@
+# Worker-stack för ett networth-jobb. __ISSUE__ ersätts av issue-numret.
+# Skapas och städas av agent-office-containerns infra/dispatch.sh via Dockhand-API.
+# Ingen port publiceras och inga hemligheter skrivs i denna fil; GITHUB_TOKEN
+# injiceras som Dockhand-secret i compose-processens miljö.
+name: networth-job-__ISSUE__
+
+services:
+  worker:
+    image: ghcr.io/anomalyco/opencode:2.6.6
+    container_name: networth-job-__ISSUE__
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        exec sh /opt/agent-office/infra/worker/entrypoint.sh
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      TARGET_REPO: christerjohansson/networth
+      TARGET_ISSUE: "__ISSUE__"
+      GH_REPO: christerjohansson/networth
+      OPENCODE_DISABLE_FILEWATCHER: "1"
+      OPENCODE_FILEWATCHER_DISABLE: "1"
+    volumes:
+      - /volume1/docker/agent-office/workspace:/opt/agent-office:ro
+    working_dir: /workspace

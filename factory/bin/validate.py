@@ -41,6 +41,7 @@ REQUIRED_AGENTS = {
     "explorer": "subagent",
     "librarian": "subagent",
     "oracle": "subagent",
+    "networth-worker": "subagent",
 }
 REQUIRED_SKILLS = {
     # core (phase 1)
@@ -178,6 +179,8 @@ def check_agents():
         "explorer": "opencode-go/deepseek-v4.1-flash",
         "librarian": "opencode-go/deepseek-v4.1-flash",
         "oracle": "opencode-go/glm-5.3",
+        # presence marker for ephemeral networth worker containers
+        "networth-worker": "opencode-go/deepseek-v4.1-flash",
     }
     for aid, model in expected.items():
         if aid in data:

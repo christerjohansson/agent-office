@@ -42,6 +42,9 @@ services:
       OPENCODE_DISABLE_FILEWATCHER: "1"
       OPENCODE_FILEWATCHER_DISABLE: "1"
       TRIAGE_INTERVAL_SECONDS: ${TRIAGE_INTERVAL_SECONDS:-900}
+      DOCKHAND_URL: ${DOCKHAND_URL:-http://192.168.0.100:3866}
+      DOCKHAND_TOKEN: ${DOCKHAND_TOKEN:-}
+      DISPATCH_INTERVAL_SECONDS: ${DISPATCH_INTERVAL_SECONDS:-60}
     volumes:
       - /volume1/docker/agent-office/workspace:/workspace
       - /volume1/docker/agent-office/config:/root/.config/opencode

@@ -68,5 +68,16 @@ if [ -n "${GITHUB_TOKEN:-}" ]; then
   ) &
 fi
 
+# Automatic dispatch of external target-repo jobs (networth).
+if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${DOCKHAND_TOKEN:-}" ]; then
+  (
+    sleep 20
+    while true; do
+      sh /workspace/infra/dispatch.sh || true
+      sleep "${DISPATCH_INTERVAL_SECONDS:-60}"
+    done
+  ) &
+fi
+
 echo "agent-office: OpenCode :$PORT, Pixel Office :$OFFICE_PORT, workspace /workspace"
 exec opencode serve --hostname 0.0.0.0 --port "$PORT"

@@ -41,8 +41,9 @@ What will not be built in this job.
 - [ ] AC2: ...
 
 ## Test plan
-Exact commands and what each proves (`bash factory/checks.sh`, plus targeted
-tests). Name the test files that should exist or change.
+Exact commands and what each proves (the repository check command — `bash
+factory/checks.sh` for agent-office, the target profile's check for external
+repos — plus targeted tests). Name the test files that should exist or change.
 
 ## Design notes
 Only when a `ui` surface is present: layout/states/tokens/accessibility.
