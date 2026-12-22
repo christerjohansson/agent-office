@@ -64,7 +64,7 @@ false), följt av `POST /api/stacks/agent-office/deploy?env=1` med
 
 ## Startsekvens i containern
 
-1. `apk add` – `ca-certificates`, `curl`, `git`, `github-cli`, `jq`.
+1. `apk add` – `ca-certificates`, `curl`, `git`, `github-cli`, `jq`, `bash`, `python3`.
 2. Klonar repot till `/workspace` (eller `git pull --ff-only`).
 3. `infra/entrypoint.sh`: skriver global `opencode.json`, kopierar vår patchade
    `pixel-office.js` till `config/plugins/`, sätter git-identitet, `gh auth setup-git`,
