@@ -12,15 +12,19 @@ set -eu
 [ -n "${DOCKHAND_TOKEN:-}" ] || exit 0
 [ -n "${GITHUB_TOKEN:-}" ] || exit 0
 [ -n "${OPENCODE_PASSWORD:-}" ] || exit 0
+[ -n "${PIXEL_OFFICE_TOKEN:-}" ] || exit 0
 
 DH="${DOCKHAND_URL:-http://192.168.0.100:3866}"
 DH="${DH%/}"
 OC="http://127.0.0.1:${OPENCODE_PORT:-4096}"
 OC_AUTH="opencode:${OPENCODE_PASSWORD}"
+OFFICE="${PIXEL_OFFICE_URL:-http://192.168.0.100:4777}"
+OFFICE="${OFFICE%/}"
 REPO="christerjohansson/networth"
 TEMPLATE="/workspace/infra/worker/compose.tmpl"
 STATE_DIR="/root/.local/share/agent-office/networth"
 mkdir -p "$STATE_DIR"
+PARENT_ID=""
 
 [ -f "$TEMPLATE" ] || { echo "dispatch: missing $TEMPLATE"; exit 0; }
 
@@ -31,25 +35,37 @@ stacks=$(curl -fsS -H "$DH_AUTH" "$DH/api/stacks?env=1" 2>/dev/null || echo '[]'
 containers=$(curl -fsS -H "$DH_AUTH" "$DH/api/containers?env=1" 2>/dev/null || echo '[]')
 queued=" $(printf '%s' "$issues" | tr '\n' ' ') "
 
+# The Pixel Office room root ("Networth - externa jobb") is the parent of every
+# worker agent mirrored into the office (the worker orchestrator maps to it).
+set_parent() {
+  PARENT_ID=""
+  pf="$STATE_DIR/parent.session"
+  [ -s "$pf" ] && PARENT_ID=$(cat "$pf")
+  if [ -n "$PARENT_ID" ] && curl -fsS -u "$OC_AUTH" "$OC/api/session/$PARENT_ID" >/dev/null 2>&1; then
+    return 0
+  fi
+  PARENT_ID=""
+  resp=$(curl -sS -u "$OC_AUTH" -H 'Content-Type: application/json' -X POST "$OC/api/session" \
+    -d '{"agent":"orchestrator","title":"Networth - externa jobb"}' 2>/dev/null || true)
+  PARENT_ID=$(printf '%s' "$resp" | jq -r '.data.id // empty' 2>/dev/null || true)
+  if [ -n "$PARENT_ID" ]; then
+    printf '%s\n' "$PARENT_ID" > "$pf"
+    echo "dispatch: Pixel Office room root ready ($PARENT_ID)"
+  else
+    echo "dispatch: could not create/find parent session for Networth presence"
+  fi
+}
+
 ensure_presence() {
   n="$1"
   f="$STATE_DIR/issue-$n.session"
   [ -s "$f" ] && return 0
-  pf="$STATE_DIR/parent.session"
-  parent=""
-  [ -s "$pf" ] && parent=$(cat "$pf")
-  if [ -z "$parent" ] || ! curl -fsS -u "$OC_AUTH" "$OC/api/session/$parent" >/dev/null 2>&1; then
-    resp=$(curl -sS -u "$OC_AUTH" -H 'Content-Type: application/json' -X POST "$OC/api/session" \
-      -d '{"agent":"orchestrator","title":"Networth - externa jobb"}' 2>/dev/null || true)
-    parent=$(printf '%s' "$resp" | jq -r '.data.id // empty' 2>/dev/null || true)
-    [ -n "$parent" ] && printf '%s\n' "$parent" > "$pf"
-  fi
-  if [ -z "$parent" ]; then
-    echo "dispatch: could not create/find parent session for Networth presence"
+  set_parent
+  if [ -z "$PARENT_ID" ]; then
     return 0
   fi
   resp=$(curl -sS -u "$OC_AUTH" -H 'Content-Type: application/json' -X POST "$OC/api/session" \
-    -d "{\"parentID\":\"${parent}\",\"agent\":\"networth-worker\",\"title\":\"Networth #${n} - worker\"}" 2>/dev/null || true)
+    -d "{\"parentID\":\"${PARENT_ID}\",\"agent\":\"networth-worker\",\"title\":\"Networth #${n} - worker\"}" 2>/dev/null || true)
   child=$(printf '%s' "$resp" | jq -r '.data.id // empty' 2>/dev/null || true)
   if [ -n "$child" ]; then
     printf '%s\n' "$child" > "$f"
@@ -57,6 +73,28 @@ ensure_presence() {
   else
     echo "dispatch: could not create presence session for #$n: $resp"
   fi
+}
+
+# Delete mirrored worker agents from Pixel Office (fallback when the worker
+# exited without removing its own mirrored sessions, e.g. killed mid-run).
+cleanup_mirror() {
+  n="$1"
+  pf="$STATE_DIR/parent.session"
+  [ -s "$pf" ] || return 0
+  parent=$(cat "$pf")
+  [ -n "$parent" ] || return 0
+  presence=""
+  pf2="$STATE_DIR/issue-$n.session"
+  [ -s "$pf2" ] && presence=$(cat "$pf2")
+  state=$(curl -fsS -H "Authorization: Bearer ${PIXEL_OFFICE_TOKEN}" "$OFFICE/api/state" 2>/dev/null || true)
+  [ -n "$state" ] || return 0
+  ids=$(printf '%s' "$state" | jq -r --arg parent "$parent" --arg presence "$presence" \
+    '[.agents[] | select(.roomId == $parent and .id != $parent and .id != $presence) | .id] | unique | .[]' 2>/dev/null || true)
+  [ -n "$ids" ] || return 0
+  events=$(printf '%s\n' "$ids" | jq -R -s 'split("\n") | map(select(length > 0)) | map({type:"session.deleted", properties:{info:{id:.}}})')
+  curl -sS -H "Authorization: Bearer ${PIXEL_OFFICE_TOKEN}" -H 'Content-Type: application/json' -H 'x-pixel-office: ingest' \
+    -X POST "$OFFICE/api/ingest" -d "$(jq -n --argjson events "$events" '{events:$events}')" >/dev/null 2>&1 || true
+  echo "dispatch: removed mirrored Pixel Office agents for issue #$n"
 }
 
 remove_presence() {
@@ -73,13 +111,22 @@ remove_presence() {
 start_worker() {
   n="$1"
   name="networth-job-$n"
+  set_parent
+  if [ -z "$PARENT_ID" ]; then
+    echo "dispatch: no Pixel Office room root, not starting $name"
+    return 1
+  fi
   compose=$(sed "s/__ISSUE__/$n/g" "$TEMPLATE")
   payload=$(jq -n --arg name "$name" --arg compose "$compose" --arg gt "$GITHUB_TOKEN" --arg ock "${OPENCODE_API_KEY:-}" --arg ork "${OPENROUTER_API_KEY:-}" \
+    --arg po "$PIXEL_OFFICE_TOKEN" --arg ou "$OFFICE" --arg ps "$PARENT_ID" \
     '{name:$name, compose:$compose, start:true, pull:false, forceRecreate:true,
       envVars: (
         [{key:"GITHUB_TOKEN", value:$gt, isSecret:true}] +
         (if $ock != "" then [{key:"OPENCODE_API_KEY", value:$ock, isSecret:true}] else [] end) +
-        (if $ork != "" then [{key:"OPENROUTER_API_KEY", value:$ork, isSecret:true}] else [] end)
+        (if $ork != "" then [{key:"OPENROUTER_API_KEY", value:$ork, isSecret:true}] else [] end) +
+        [{key:"PIXEL_OFFICE_TOKEN", value:$po, isSecret:true},
+         {key:"OFFICE_URL", value:$ou, isSecret:false},
+         {key:"OFFICE_PARENT_SESSION", value:$ps, isSecret:false}]
       )}')
   resp=$(curl -sS -H "$DH_AUTH" -H 'Content-Type: application/json' -X POST "$DH/api/stacks?env=1" -d "$payload" 2>/dev/null || true)
   job=$(printf '%s' "$resp" | jq -r '.jobId // empty' 2>/dev/null || true)
@@ -130,6 +177,7 @@ for name in $(printf '%s' "$stacks" | jq -r '.[] | select(.name | test("^networt
   cstate=$(printf '%s' "$containers" | jq -r --arg n "$name" '[.[] | select(.name == $n)][0].state // "missing"' 2>/dev/null || echo "missing")
   if [ "$cstate" != "running" ]; then
     echo "dispatch: cleaning up $name (issue #$n not queued, container=$cstate)"
+    cleanup_mirror "$n"
     curl -sS -H "$DH_AUTH" -X DELETE "$DH/api/stacks/$name?env=1&volumes=true&force=true" >/dev/null 2>&1 || true
     remove_presence "$n"
   fi
@@ -145,6 +193,7 @@ for f in "$STATE_DIR"/issue-*.session; do
   esac
   exists=$(printf '%s' "$stacks" | jq -r --arg n "networth-job-$n" '[.[] | select(.name == $n)] | length' 2>/dev/null || echo 0)
   if [ "$exists" = "0" ]; then
+    cleanup_mirror "$n"
     remove_presence "$n"
   fi
 done

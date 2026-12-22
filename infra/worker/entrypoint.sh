@@ -71,10 +71,29 @@ fi
 
 PROMPT="Load the factory-orchestration skill with the skill tool and process ONLY GitHub issue #${TARGET_ISSUE} in ${TARGET_REPO} as one factory job. The target repository is cloned at /workspace; the factory toolkit and job state live at /workspace/factory (untracked, never commit it). Read /workspace/AGENTS.md for this repository's stack, checks and rules. This is an external target-repo job: the gate runs /workspace/factory/targets/check.sh (FACTORY_CHECK_SCRIPT is set); tell QA to run that check script with the worktree as working directory. When the job reaches needs-human (PR ready for the human), is rejected, or needs-info, stop and print the final summary."
 
+# Mirror this worker's agents into the agent-office Pixel Office (optional).
+MIRROR_PID=""
+if [ -n "${OFFICE_URL:-}" ] && [ -n "${PIXEL_OFFICE_TOKEN:-}" ] && [ -n "${OFFICE_PARENT_SESSION:-}" ]; then
+  rm -f /tmp/mirror.ready
+  OPENCODE_BASE="http://127.0.0.1:4096" node /opt/agent-office/infra/worker/mirror.mjs &
+  MIRROR_PID=$!
+  i=0
+  while [ "$i" -lt 30 ] && [ ! -f /tmp/mirror.ready ]; do
+    kill -0 "$MIRROR_PID" 2>/dev/null || break
+    sleep 0.2
+    i=$((i + 1))
+  done
+  echo "worker: Pixel Office mirror pid=${MIRROR_PID} ready=${i}"
+fi
+
 set +e
 opencode --server http://127.0.0.1:4096 run --agent orchestrator "$PROMPT"
 RC=$?
 set -e
+if [ -n "$MIRROR_PID" ]; then
+  kill -TERM "$MIRROR_PID" 2>/dev/null || true
+  wait "$MIRROR_PID" 2>/dev/null || true
+fi
 kill "$SPID" 2>/dev/null || true
 wait "$SPID" 2>/dev/null || true
 echo "worker: orchestrator run finished (exit ${RC})"
