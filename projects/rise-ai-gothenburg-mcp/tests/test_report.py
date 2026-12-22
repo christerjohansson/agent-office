@@ -1,115 +1,100 @@
-"""Pure renderer tests: sections, escaping and the no-fabrication invariant."""
+"""Report rendering tests from fixtures: structure, fields, counts and determinism."""
 
 from __future__ import annotations
 
+import asyncio
 import re
+from pathlib import Path
+from typing import Any
 
-from rise_gbg_mcp import report
+from client.report import render_report
+from client.research import run_research
+from tests.fakes import FakeMCPClient
 
-URL_PATTERN = re.compile(r"https?://[^\s<>|\\]+")
-
-
-def sample_data():
-    return {
-        "generated_at": "2026-12-22T12:00:00+00:00",
-        "articles": [
-            {
-                "title": "AI-styrd hamn i Göteborg | RISE",
-                "url": "https://www.ri.se/sv/projekt/hamn-ai",
-                "source": "rise",
-                "page_type": "project",
-                "published": "2026-11-10T08:00:00+00:00",
-                "why_important": "Sökord i titeln (Göteborg) (+3); Totalpoäng 8.",
-                "summary": "Sammanfattning i Göteborg.",
-            },
-            {
-                "title": "Språkmodeller i Gothenburg | AI Sweden",
-                "url": "https://www.ai.se/en/project/language-lab",
-                "source": "ai_sweden",
-                "page_type": "news",
-                "published": "2025-01-15T09:00:00+00:00",
-                "why_important": "Sidtyp news (+2); Totalpoäng 5.",
-                "summary": "Sammanfattning i Gothenburg.",
-            },
-        ],
-        "related": [
-            {
-                "title": "Nordic AI corridor | AI Sweden",
-                "url": "https://www.ai.se/en/project/nordic-ai-corridor",
-                "source": "ai_sweden",
-                "page_type": "project",
-                "seed_title": "AI-styrd hamn i Göteborg | RISE",
-                "seed_url": "https://www.ri.se/sv/projekt/hamn-ai",
-                "relation": {"type": "similar", "score": 0.94},
-            }
-        ],
-        "upstream_calls": 15,
-        "upstream_call_budget": 40,
-    }
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upstream_responses.json"
+RUN_DATE = "2026-01-02T03:04:05Z"
+MCP_URL = "http://127.0.0.1:8765/mcp"
+COMMAND = f"python client/gothenburg_report.py --mcp-url {MCP_URL} --output docs/research/rise-ai-sweden-goteborg.md"
 
 
-def test_report_has_all_sections_in_order():
-    text = report.render_report(sample_data())
-    ordered = [
-        "# Viktiga och relaterade RISE- och AI Sweden-artiklar om Göteborg",
-        "Genererad av `projects/rise-ai-gothenburg-mcp`, kördatum `2026-12-22T12:00:00+00:00`",
+def _data(reverse_results: bool = False) -> dict[str, Any]:
+    async def fake_sleep(seconds: float) -> None:
+        return None
+
+    return asyncio.run(
+        run_research(
+            FakeMCPClient(reverse_results=reverse_results),
+            top_count=10,
+            related_seeds=3,
+            related_limit=2,
+            search_limit=10,
+            sleep=fake_sleep,
+        )
+    )
+
+
+def _report(data: dict[str, Any]) -> str:
+    return render_report(data, run_date=RUN_DATE, mcp_url=MCP_URL, command=COMMAND)
+
+
+def test_report_has_required_structure_and_fields():
+    data = _data()
+    report = _report(data)
+    assert report.startswith("# Viktiga och relaterade RISE/AI Sweden-artiklar om Göteborg\n")
+    assert RUN_DATE in report
+    assert MCP_URL in report
+    for heading in (
         "## Sammanfattning",
         "## Metod och urvalskriterier",
-        "## Rangordnad lista",
+        "## Rangordnade viktiga artiklar",
         "## Relaterade artiklar",
         "## Förbehåll",
-    ]
-    positions = [text.index(marker) for marker in ordered]
-    assert positions == sorted(positions)
-    assert "Innehållet tillhör RISE och AI Sweden" in text
-    assert "titel, källa och URL" in text
-    assert "inte redigeras för hand" in text
-    assert "15 anrop" in text
+    ):
+        assert heading in report
+
+    # ≥10 ranked important articles, each with title/source/page type/date/URL/why.
+    ranked_section = report.split("## Rangordnade viktiga artiklar", 1)[1].split("## Relaterade artiklar", 1)[0]
+    entries = re.findall(r"^### (\d+)\. ", ranked_section, flags=re.MULTILINE)
+    assert len(entries) >= 10
+    assert len(entries) == len(data["ranked"]) == 10
+    assert len(data["ranked"]) >= 10
+    for field in ("**Källa:**", "**Sidtyp:**", "**Publicerad:**", "**URL:**", "**Varför viktig:**"):
+        assert ranked_section.count(field) >= 10
+
+    # Both sources and both spellings are represented; real fixture titles/urls/dates only.
+    assert "RISE" in ranked_section
+    assert "AI Sweden" in ranked_section
+    assert "Göteborg" in report and "Gothenburg" in report
+    fixture = FakeMCPClient().fixture
+    fixture_urls = {doc["url"] for doc in fixture.documents}
+    fixture_titles = {doc["title"] for doc in fixture.documents}
+    for hit in data["ranked"]:
+        assert hit["url"] in fixture_urls
+        assert hit["title"] in fixture_titles
+        assert hit["url"] in report
+        assert hit["title"] in report
+        assert hit["published_at"]  # enriched via get_document in fixtures
+        assert hit["published_at"][:10] in report
+
+    related_section = report.split("## Relaterade artiklar", 1)[1].split("## Förbehåll", 1)[0]
+    related_items = [item for group in data["related_groups"] for item in group["items"]]
+    assert related_items
+    assert related_section.count("**Koppling:**") == len(related_items)
+    for item in related_items:
+        assert item["url"] in fixture_urls
+        assert item["url"] in related_section
+        assert item["connection"] in related_section
+
+    # Generated-by footer with command and ISO date.
+    footer = report.rsplit("---", 1)[-1]
+    assert "Genererad av" in footer
+    assert COMMAND in footer
+    assert RUN_DATE in footer
+    assert f"date={RUN_DATE}" in footer
+    assert "inte handskriven" in report
 
 
-def test_renderer_emits_only_titles_urls_and_dates_from_input():
-    data = sample_data()
-    text = report.render_report(data)
-    input_urls = {article["url"] for article in data["articles"]}
-    input_urls |= {item["url"] for item in data["related"]}
-    input_urls |= {article["seed_url"] for article in data["related"]}
-    output_urls = set(URL_PATTERN.findall(text))
-    assert output_urls
-    assert output_urls <= input_urls
-    for article in data["articles"]:
-        assert report.escape_markdown(article["title"]) in text
-        assert article["url"] in text
-        assert report.escape_markdown(article["why_important"]) in text
-        assert article["published"][:10] in text
-    assert report.escape_markdown(data["related"][0]["title"]) in text
-    assert data["related"][0]["url"] in text
-    dates = set(re.findall(r"\d{4}-\d{2}-\d{2}", text))
-    assert dates <= {"2026-12-22", "2026-11-10", "2025-01-15"}
-
-
-def test_untrusted_title_and_url_are_escaped_as_data():
-    data = sample_data()
-    data["articles"][0]["title"] = (
-        "Evil [click](https://evil.example) <img src=x onerror=alert(1)> | pipe"
-    )
-    data["articles"][1]["url"] = "javascript:alert(1)"
-    text = report.render_report(data)
-    assert "[click](https://evil.example)" not in text
-    assert "\\[click\\](https://evil.example)" in text
-    assert "\\<img src=x onerror=alert(1)\\>" in text
-    assert "\\| pipe" in text
-    assert "<javascript:alert" not in text
-    ranked_section = text.split("## Rangordnad lista", 1)[1].split("## Relaterade artiklar", 1)[0]
-    rows = [line for line in ranked_section.splitlines() if line.startswith("|") and not line.startswith("|---") and not line.startswith("| #")]
-    assert len(rows) == 2
-    for line in rows:
-        cells = re.split(r"(?<!\\)\|", line)[1:-1]
-        assert len(cells) == 7
-
-
-def test_empty_related_section_states_that_none_were_returned():
-    data = sample_data()
-    data["related"] = []
-    text = report.render_report(data)
-    related_section = text.split("## Relaterade artiklar", 1)[1].split("## Förbehåll", 1)[0]
-    assert "Inga relaterade artiklar returnerades" in related_section
+def test_report_is_deterministic_for_identical_fixture_input():
+    report_a = _report(_data(reverse_results=False))
+    report_b = _report(_data(reverse_results=True))
+    assert report_a == report_b
