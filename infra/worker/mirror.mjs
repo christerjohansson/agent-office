@@ -297,7 +297,24 @@ const sessions = new Map(); // worker session id -> raw session object
 const roots = new Set(); // worker top-level sessions (orchestrator) -> office room root
 const mirrored = new Set(); // forwarded child session ids
 const sigById = new Map();
+const childStatus = new Map(); // child session id -> "busy" | "idle" (from session times)
 let rootBusy = false;
+let parentStatus = "";
+
+function isBusyTime(raw) {
+  const t = raw?.time;
+  return !!(t && t.busy && (!t.idle || t.busy > t.idle));
+}
+
+// The office room root (Otto) is busy while the worker orchestrator or any of
+// its mirrored subagents is busy.
+function updateParentStatus() {
+  const anyBusy = rootBusy || [...childStatus.values()].some((s) => s === "busy");
+  const want = anyBusy ? "busy" : "idle";
+  if (want === parentStatus) return;
+  parentStatus = want;
+  enqueue({ type: "session.status", properties: { sessionID: PARENT, status: { type: want } } });
+}
 
 async function localApi(path, timeoutMs = 5000) {
   const res = await fetch(`${BASE}${path}`, {
@@ -318,8 +335,13 @@ function seeSession(raw) {
   if (!raw?.id) return;
   sessions.set(raw.id, raw);
   const parentID = raw.parentID || "";
+  const busy = isBusyTime(raw);
   if (!parentID) {
     roots.add(raw.id);
+    if (rootBusy !== busy) {
+      rootBusy = busy;
+      updateParentStatus();
+    }
     return;
   }
   // Child of the worker orchestrator (root) hangs under the office room root;
@@ -334,11 +356,20 @@ function seeSession(raw) {
     time: raw.time
   };
   const sig = JSON.stringify([info.parentID, info.title, info.agent, info.directory]);
-  if (sigById.get(raw.id) === sig) return;
   const first = !mirrored.has(raw.id);
-  sigById.set(raw.id, sig);
-  mirrored.add(raw.id);
-  enqueue({ type: first ? "session.created" : "session.updated", properties: { info } });
+  if (sigById.get(raw.id) !== sig) {
+    sigById.set(raw.id, sig);
+    mirrored.add(raw.id);
+    enqueue({ type: first ? "session.created" : "session.updated", properties: { info } });
+  }
+  // Reflect running/finished subagents from the session timestamps (covers
+  // activity from before the bridge connected and missed status events).
+  const st = busy ? "busy" : "idle";
+  if (mirrored.has(raw.id) && childStatus.get(raw.id) !== st) {
+    childStatus.set(raw.id, st);
+    enqueue({ type: "session.status", properties: { sessionID: raw.id, status: { type: st } } });
+    updateParentStatus();
+  }
 }
 
 const loading = new Map();
@@ -375,8 +406,14 @@ function onDeleted(id) {
   if (!id) return;
   sessions.delete(id);
   sigById.delete(id);
-  if (roots.delete(id)) return;
+  childStatus.delete(id);
+  if (roots.delete(id)) {
+    rootBusy = false;
+    updateParentStatus();
+    return;
+  }
   if (mirrored.delete(id)) enqueue({ type: "session.deleted", properties: { info: { id } } });
+  updateParentStatus();
 }
 
 async function handleRaw(raw) {
@@ -399,11 +436,20 @@ async function handleRaw(raw) {
     }
     if (roots.has(sid)) {
       if (ev.type === "session.status" || ev.type === "session.idle" || ev.type === "session.error") {
-        const t = ev.type === "session.status" ? p.status?.type : ev.type === "session.idle" ? "idle" : "error";
-        rootBusy = t === "busy" || t === "retry";
+        rootBusy = ev.type === "session.status" && (p.status?.type === "busy" || p.status?.type === "retry");
+        updateParentStatus();
+      } else {
+        enqueue(rekey(JSON.parse(JSON.stringify(ev)), PARENT));
       }
-      enqueue(rekey(JSON.parse(JSON.stringify(ev)), PARENT));
     } else if (mirrored.has(sid)) {
+      const st = ev.type === "session.status" ? (p.status?.type === "busy" || p.status?.type === "retry" ? "busy" : "idle") : ev.type === "session.idle" ? "idle" : undefined;
+      if (st && childStatus.get(sid) !== st) {
+        childStatus.set(sid, st);
+        updateParentStatus();
+      }
+      if (ev.type === "session.status" || ev.type === "session.idle") {
+        childStatus.set(sid, st);
+      }
       enqueue(ev);
     }
   }
@@ -469,6 +515,7 @@ async function refreshSessions() {
       if (s.parentID && !sessions.has(s.parentID)) await ensureSession(s.parentID);
       seeSession(s);
     }
+    updateParentStatus();
   } catch (err) {
     logThrottled(`session refresh failed (${String(err?.message ?? err)})`);
   }
@@ -483,7 +530,7 @@ async function shutdown() {
     enqueue({ type: "session.deleted", properties: { info: { id } } });
   }
   mirrored.clear();
-  if (rootBusy) enqueue({ type: "session.idle", properties: { sessionID: PARENT } });
+  if (parentStatus === "busy") enqueue({ type: "session.idle", properties: { sessionID: PARENT } });
   // Give the outbox a moment to deliver the cleanup events.
   const until = Date.now() + 4000;
   while ((outbox.length || flushing) && Date.now() < until) await sleep(100);

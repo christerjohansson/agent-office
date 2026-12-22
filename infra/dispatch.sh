@@ -5,8 +5,10 @@
 #   - starts one ephemeral worker stack (networth-job-<n>) via Dockhand API
 #   - creates a lightweight Pixel Office presence session (child session with
 #     the networth-worker agent) so the worker is visible as an agent
+#   - the worker's own mirror bridge (infra/worker/mirror.mjs) streams its
+#     orchestrator + subagents into the same Pixel Office room
 # Cleanup: when an issue is no longer queued and its worker container has
-# stopped, the worker stack and presence session are removed.
+# stopped, the worker stack, mirrored agents and presence session are removed.
 set -eu
 
 [ -n "${DOCKHAND_TOKEN:-}" ] || exit 0
@@ -90,11 +92,13 @@ cleanup_mirror() {
   [ -n "$state" ] || return 0
   ids=$(printf '%s' "$state" | jq -r --arg parent "$parent" --arg presence "$presence" \
     '[.agents[] | select(.roomId == $parent and .id != $parent and .id != $presence) | .id] | unique | .[]' 2>/dev/null || true)
-  [ -n "$ids" ] || return 0
-  events=$(printf '%s\n' "$ids" | jq -R -s 'split("\n") | map(select(length > 0)) | map({type:"session.deleted", properties:{info:{id:.}}})')
+  events=$(printf '%s\n' "$ids" | jq -R -s --arg parent "$parent" \
+    'split("\n") | map(select(length > 0)) | map({type:"session.deleted", properties:{info:{id:.}}}) + [{type:"session.idle", properties:{sessionID:$parent}}]')
   curl -sS -H "Authorization: Bearer ${PIXEL_OFFICE_TOKEN}" -H 'Content-Type: application/json' -H 'x-pixel-office: ingest' \
     -X POST "$OFFICE/api/ingest" -d "$(jq -n --argjson events "$events" '{events:$events}')" >/dev/null 2>&1 || true
-  echo "dispatch: removed mirrored Pixel Office agents for issue #$n"
+  if [ -n "$ids" ]; then
+    echo "dispatch: removed mirrored Pixel Office agents for issue #$n"
+  fi
 }
 
 remove_presence() {
