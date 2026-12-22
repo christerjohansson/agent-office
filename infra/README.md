@@ -66,7 +66,7 @@ false), följt av `POST /api/stacks/agent-office/deploy?env=1` med
 
 ## Startsekvens i containern
 
-1. `apk add` – `ca-certificates`, `curl`, `git`, `github-cli`, `jq`, `bash`, `python3`, `nodejs`, `npm` (Node/npm behövs för t.ex. `accessibility-engineering`s axe/pa11y-skript och framtida frontend-verktyg).
+1. `apk add` – `ca-certificates`, `curl`, `git`, `github-cli`, `jq`, `bash`, `python3`, `py3-pip`, `nodejs`, `npm` (Python/pip för MCP- och backend-projekt, Node/npm för t.ex. `accessibility-engineering`s axe/pa11y-skript och frontend-verktyg).
 2. Klonar repot till `/workspace` (eller `git pull --ff-only`).
 3. `infra/entrypoint.sh`: skriver global `opencode.json`, kopierar vår patchade
    `pixel-office.js` till `config/plugins/`, sätter git-identitet, `gh auth setup-git`,

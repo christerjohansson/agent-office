@@ -24,7 +24,11 @@ to a human.
 
 ```bash
 python3 factory/bin/validate.py            # repo validation (also run by checks.sh)
-bash factory/checks.sh                     # deterministic gate; run from the repo root
+bash factory/checks.sh                     # gate: validation + scripts/checks/*.sh
+# Project tests: add executable scripts under scripts/checks/ (e.g. scripts/checks/mcp.sh).
+# checks.sh runs every scripts/checks/*.sh in name order, locally and in the gate.
+# A check script must be non-interactive, install/declare its own dependencies
+# (Python 3 + pip and Node + npm exist in the container) and exit non-zero on failure.
 python3 factory/bin/job queue              # list open `factory` issues and job state
 python3 factory/bin/job new <issue>        # create job folder + worktree for an issue
 python3 factory/bin/job stage <job> <stage># validated stage transition

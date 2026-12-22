@@ -117,7 +117,14 @@ Stacken `agent-office` körs via Dockhand på NAS:en:
 
 ```bash
 python3 factory/bin/validate.py     # validera agenter, skills, config
-bash factory/checks.sh              # gate
+bash factory/checks.sh              # gate: validering + scripts/checks/*.sh
 ```
+
+Kodprojekt lägger sina tester i körbara skript under `scripts/checks/` (t.ex.
+`scripts/checks/mcp.sh`). `factory/checks.sh` kör dem automatiskt, både lokalt
+och i gaten. Skriptet ska vara icke-interaktivt, deklarera/installera sina
+beroenden (Python 3 + pip och Node + npm finns i containern) och avsluta med
+felkod vid fel. `python3 factory/bin/validate.py` kräver att nya skills är
+registrerade i `REQUIRED_SKILLS`.
 
 Licens: MIT. Källor och attribution: `docs/credits.md`.
