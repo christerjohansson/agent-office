@@ -1,0 +1,15 @@
+# runtime state
+factory/jobs/
+factory/worktrees/
+.worktrees/
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+
+# local caches
+__pycache__/
+*.pyc
+node_modules/
+
