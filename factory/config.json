@@ -1,0 +1,22 @@
+{
+  "base_branch": "main",
+  "max_rounds": 3,
+  "triage_interval_minutes": 15,
+  "labels": {
+    "queue": "factory",
+    "needs_info": "factory:needs-info",
+    "in_progress": "factory:in-progress",
+    "review": "factory:review",
+    "needs_human": "factory:needs-human"
+  },
+  "always_reviewers": ["reviewer-code", "compliance-officer"],
+  "surface_reviewers": {
+    "ui": "designer",
+    "security": "reviewer-security"
+  },
+  "protected_paths": [
+    "factory/**",
+    ".opencode/**",
+    ".github/**"
+  ]
+}

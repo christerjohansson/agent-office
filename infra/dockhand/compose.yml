@@ -1,0 +1,50 @@
+# Dockhand stack: agent-office
+#
+# Image: ghcr.io/anomalyco/opencode:2.6.6 (Alpine + opencode + ripgrep; runs as root)
+# Bind mounts live under /volume1/docker/agent-office on the Synology.
+# Secrets are injected by Dockhand into the compose process environment:
+#   OPENROUTER_API_KEY, OPENCODE_SERVER_PASSWORD, PIXEL_OFFICE_TOKEN, GITHUB_TOKEN
+
+services:
+  agent-office:
+    image: ghcr.io/anomalyco/opencode:2.6.6
+    container_name: agent-office
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        apk add --no-cache ca-certificates curl git github-cli jq >/dev/null
+        mkdir -p /workspace
+        git config --global --add safe.directory /workspace
+        if [ -d /workspace/.git ]; then
+          git -C /workspace fetch origin main --quiet || true
+          git -C /workspace pull --ff-only --quiet || true
+        else
+          git clone https://github.com/christerjohansson/agent-office.git /workspace
+        fi
+        exec sh /workspace/infra/entrypoint.sh
+    ports:
+      - "4777:4777"   # Pixel Office dashboard (token)
+      - "4096:4096"   # OpenCode server / API (basic auth) — Desktop & Web
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENCODE_PASSWORD: ${OPENCODE_SERVER_PASSWORD}
+      OPENCODE_DEFAULT_MODEL: ${OPENCODE_DEFAULT_MODEL:-openrouter/anthropic/claude-sonnet-5.6}
+      PIXEL_OFFICE_HOST: 0.0.0.0
+      PIXEL_OFFICE_PORT: "4777"
+      PIXEL_OFFICE_TOKEN: ${PIXEL_OFFICE_TOKEN}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_REPO: christerjohansson/agent-office
+      GIT_AUTHOR_NAME: Agent Office
+      GIT_AUTHOR_EMAIL: agent-office@users.noreply.github.com
+      OPENCODE_DISABLE_FILEWATCHER: "1"
+      OPENCODE_FILEWATCHER_DISABLE: "1"
+      TRIAGE_INTERVAL_SECONDS: ${TRIAGE_INTERVAL_SECONDS:-900}
+    volumes:
+      - /volume1/docker/agent-office/workspace:/workspace
+      - /volume1/docker/agent-office/config:/root/.config/opencode
+      - /volume1/docker/agent-office/data:/root/.local/share/opencode
+      - /volume1/docker/agent-office/state:/root/.local/state/opencode
+      - /volume1/docker/agent-office/cache:/root/.cache/opencode
+    working_dir: /workspace

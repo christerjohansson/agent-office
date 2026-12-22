@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Read intake.md, record risk/surfaces and the reviewer set in job.json.
+
+Usage: route <job>
+
+Reviewers = always_reviewers + one surface reviewer per listed surface.
+Prints the selected reviewers.
+"""
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+FACTORY = REPO / "factory"
+JOBS = FACTORY / "jobs"
+CONFIG = json.loads((FACTORY / "config.json").read_text())
+
+
+def die(msg):
+    print(f"route: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def resolve(arg):
+    if arg.isdigit():
+        for p in JOBS.glob("*/job.json"):
+            j = json.loads(p.read_text(encoding="utf-8"))
+            if j.get("issue") == int(arg):
+                return j["id"]
+        die(f"no job for issue #{arg}")
+    if (JOBS / arg / "job.json").exists():
+        return arg
+    matches = sorted(p.parent.name for p in JOBS.glob(f"{arg}*/job.json"))
+    if len(matches) == 1:
+        return matches[0]
+    die(f"no unique job matching {arg}")
+
+
+def main(argv):
+    if len(argv) != 1:
+        die("usage: route <job>")
+    job_id = resolve(argv[0])
+    job_dir = JOBS / job_id
+    job = json.loads((job_dir / "job.json").read_text(encoding="utf-8"))
+    intake = job_dir / "intake.md"
+    if not intake.exists():
+        die(f"{job_id} has no intake.md")
+    text = intake.read_text(encoding="utf-8")
+    m_risk = re.search(r"^RISK:\s*(low|medium|high)\s*$", text, re.M | re.I)
+    if not m_risk:
+        die(f"{job_id}: intake.md has no 'RISK: low|medium|high' line")
+    risk = m_risk.group(1).lower()
+    m_surf = re.search(r"^SURFACES:\s*(.+)$", text, re.M | re.I)
+    if not m_surf:
+        die(f"{job_id}: intake.md has no 'SURFACES:' line")
+    raw = m_surf.group(1).strip().lower()
+    surfaces = [] if raw in ("none", "-", "") else [s.strip() for s in raw.split(",") if s.strip()]
+    known = set(CONFIG["surface_reviewers"]) | {"compliance", "docs"}
+    unknown = [s for s in surfaces if s not in known]
+    if unknown:
+        die(f"{job_id}: unknown surface(s) {', '.join(unknown)} (known: {', '.join(sorted(known))})")
+
+    reviewers = list(CONFIG["always_reviewers"])
+    for s in surfaces:
+        r = CONFIG["surface_reviewers"].get(s)
+        if r and r not in reviewers:
+            reviewers.append(r)
+
+    job["risk"] = risk
+    job["surfaces"] = surfaces
+    job["reviewers"] = reviewers
+    job["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    tmp = job_dir / "job.json.tmp"
+    tmp.write_text(json.dumps(job, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(job_dir / "job.json")
+    print(f"route: {job_id}: risk={risk} surfaces={','.join(surfaces) or 'none'} reviewers={','.join(reviewers)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

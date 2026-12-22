@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Deterministic gate: run checks.sh in a job's worktree and write checks.md.
+
+Usage: gate <job-id>
+
+Exit code 0 = PASS, 1 = FAIL. Looks at the current job round in job.json and
+writes factory/jobs/<job-id>/round-<n>/checks.md.
+"""
+import fnmatch
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+FACTORY = REPO / "factory"
+JOBS = FACTORY / "jobs"
+CONFIG = json.loads((FACTORY / "config.json").read_text())
+PROTECTED = CONFIG.get("protected_paths", [])
+
+
+def die(msg):
+    print(f"gate: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def load_job(arg):
+    if arg.isdigit():
+        for p in JOBS.glob("*/job.json"):
+            j = json.loads(p.read_text(encoding="utf-8"))
+            if j.get("issue") == int(arg):
+                return j
+        die(f"no job for issue #{arg}")
+    if (JOBS / arg / "job.json").exists():
+        return json.loads((JOBS / arg / "job.json").read_text(encoding="utf-8"))
+    matches = sorted(p.parent.name for p in JOBS.glob(f"{arg}*/job.json"))
+    if len(matches) == 1:
+        return json.loads((JOBS / matches[0] / "job.json").read_text(encoding="utf-8"))
+    die(f"no unique job matching {arg}")
+
+
+def git(wt, *args):
+    return subprocess.run(["git", "-C", str(wt), *args], capture_output=True, text=True)
+
+
+def main(argv):
+    if len(argv) != 1:
+        die("usage: gate <job>")
+    job = load_job(argv[0])
+    wt = REPO / job["worktree"]
+    rnd = int(job.get("round", 1))
+    outdir = JOBS / job["id"] / f"round-{rnd}"
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    reasons = []
+    if not (wt / ".git").exists():
+        reasons.append(f"worktree missing: {wt}")
+    else:
+        base = f"origin/{CONFIG['base_branch']}"
+        diff = git(wt, "diff", "--name-only", f"{base}...HEAD")
+        if diff.returncode != 0:
+            reasons.append(f"git diff failed: {diff.stderr.strip()[:300]}")
+            changed = []
+        else:
+            changed = [l.strip() for l in diff.stdout.splitlines() if l.strip()]
+        if not changed:
+            reasons.append("no committed changes against origin/main")
+        bad = [f for f in changed if any(fnmatch.fnmatch(f, pat) for pat in PROTECTED)]
+        if bad:
+            reasons.append("protected path modified: " + ", ".join(sorted(bad)))
+        status = git(wt, "status", "--porcelain")
+        if status.stdout.strip():
+            reasons.append("uncommitted changes in worktree: " + ", ".join(status.stdout.splitlines()[:5]))
+        head = git(wt, "rev-parse", "--short", "HEAD").stdout.strip()
+        base_sha = git(wt, "rev-parse", "--short", "origin/main").stdout.strip()
+
+    checks_rc = None
+    checks_out = ""
+    if not reasons:
+        res = subprocess.run(["bash", "factory/checks.sh"], cwd=str(wt), capture_output=True, text=True)
+        checks_rc = res.returncode
+        checks_out = (res.stdout or "") + (res.stderr or "")
+        if checks_rc != 0:
+            reasons.append(f"factory/checks.sh failed with exit code {checks_rc}")
+
+    passed = not reasons and checks_rc == 0
+    verdict = "PASS" if passed else "FAIL"
+    lines = [
+        f"# Gate — round {rnd}",
+        "",
+        "## Summary",
+        f"- Verdict: **{verdict}**",
+        f"- Job: `{job['id']}` — {job.get('title', '')}",
+        f"- Commit: `{head if not reasons else 'n/a'}` (based on `origin/main` `{base_sha if not reasons else 'n/a'}`)",
+        f"- Checks: `bash factory/checks.sh` → exit {checks_rc if checks_rc is not None else 'not run'}",
+    ]
+    for r in reasons:
+        lines.append(f"- FAIL: {r}")
+    lines += ["", "## Changed files"]
+    if not reasons:
+        lines += [f"- `{f}`" for f in changed] or ["- (none)"]
+    else:
+        lines += ["- (not evaluated)"]
+    lines += ["", "## Checks output", "```text", (checks_out.strip() or "(no output)")[:12000], "```", ""]
+    report = outdir / "checks.md"
+    report.write_text("\n".join(lines), encoding="utf-8")
+    print(f"gate: {job['id']} round {rnd}: {verdict} — {report.relative_to(REPO)}")
+    if reasons:
+        for r in reasons:
+            print(f"gate: {r}", file=sys.stderr)
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
