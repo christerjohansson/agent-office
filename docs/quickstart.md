@@ -5,6 +5,9 @@ beställer arbete, agenterna bygger och granskar, och du mergar pull requesten.
 Översikten finns i [README](../README.md) och driften i
 [infra/README](../infra/README.md).
 
+Tjänsterna på port 4777 och 4096 är avsedda för det betrodda lokala
+nätverket (LAN/VPN) och ska inte exponeras mot internet.
+
 ## Var finns hemligheterna?
 
 Skriv aldrig in token eller lösenord i issues, PR:er eller filer i repot.
@@ -22,7 +25,9 @@ Skriv aldrig in token eller lösenord i issues, PR:er eller filer i repot.
 1. Hämta token enligt ovan.
 2. Öppna `http://192.168.0.100:4777/?token=<PIXEL_OFFICE_TOKEN>` i webbläsaren
    och byt ut platshållaren mot din token.
-3. Första besöket sätter en cookie som gäller i ett år.
+3. Första besöket sätter en cookie som gäller i ett år. Länken med
+   `?token=...` ska inte delas eller bokmärkas; besök den en gång, sedan
+   autentiserar cookien dina fortsatta besök.
 
 ## Anslut till OpenCode
 
@@ -45,6 +50,9 @@ Skriv `/factory` i en OpenCode-session (Desktop eller webben). Då går agenten
 `orchestrator` igenom kön av öppna issues med labeln `factory`. Du kan även
 skriva en beställning efter kommandot, till exempel
 `/factory lägg till en FAQ i docs`.
+
+`/factory` körs i sessionens projekt, som är rotat i `/workspace` (repots
+rot).
 
 Du behöver inte köra kommandot för nya issues: en schemalagd triage letar efter
 dem var 15:e minut. Det kräver att `GITHUB_TOKEN` är satt i containern.
