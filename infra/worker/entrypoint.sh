@@ -14,7 +14,7 @@ export OPENCODE_DISABLE_FILEWATCHER=1
 export OPENCODE_FILEWATCHER_DISABLE=1
 
 # Toolchain for networth (Node/npm + Python/pip) and factory scripts.
-apk add --no-cache ca-certificates curl git github-cli jq bash python3 py3-pip nodejs npm >/dev/null
+apk add --no-cache ca-certificates curl git github-cli jq bash python3 py3-pip nodejs npm icu-data-full >/dev/null
 
 git config --global user.name "Agent Office"
 git config --global user.email "agent-office@users.noreply.github.com"
